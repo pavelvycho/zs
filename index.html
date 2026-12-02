@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procvičování pro ZŠ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ef;--ink:#2b2a35;--muted:#6f6c7d;--line:#ece4d8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.45}
+.wrap{max-width:860px;margin:0 auto;padding:32px 16px 60px}
+header{text-align:center;margin-bottom:28px}
+header h1{font-size:2.2rem;font-weight:900;margin:.2em 0 .15em}
+header p{margin:0;color:var(--muted)}
+h2{font-size:1.35rem;font-weight:900;margin:28px 0 12px;display:flex;align-items:center;gap:10px}
+h2 .dot{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+a.card{display:block;background:#fff;border-radius:20px;padding:18px 20px;text-decoration:none;color:inherit;border-top:7px solid var(--c);box-shadow:0 2px 0 var(--line),0 8px 24px rgba(80,60,20,.06);transition:transform .12s}
+a.card:hover{transform:translateY(-3px)}
+.card .emoji{font-size:1.8rem}
+.card h3{margin:6px 0 4px;font-size:1.15rem;font-weight:900}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.tag{display:inline-block;margin-top:10px;font-size:.8rem;font-weight:800;padding:2px 10px;border-radius:999px;background:#f4efe7;color:var(--muted)}
+.soon{border:2px dashed var(--line);border-radius:20px;padding:18px 20px;color:var(--muted);text-align:center}
+footer{margin-top:40px;text-align:center;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div style="font-size:2.6rem">🎒</div>
+  <h1>Procvičování pro ZŠ</h1>
+  <p>Interaktivní cvičení na doma i do školy. Funguje na počítači, tabletu i mobilu – nic se neinstaluje.</p>
+</header>
+
+<h2 style="--c:#ff7a45"><span class="dot"></span>Český jazyk</h2>
+<div class="grid">
+  <a class="card" style="--c:#ff7a45" href="cestina/vyznam-slov/">
+    <div class="emoji">📝</div>
+    <h3>Význam slov</h3>
+    <p>Slova souznačná, protikladná, mnohoznačná, nadřazená, podřazená, souřadná a citově zabarvená.</p>
+    <span class="tag">2. třída · test s hodnocením</span>
+  </a>
+</div>
+
+<h2 style="--c:#4f7cff"><span class="dot"></span>Matematika</h2>
+<div class="grid"><div class="soon">Připravujeme…</div></div>
+
+<h2 style="--c:#21a366"><span class="dot"></span>Prvouka</h2>
+<div class="grid"><div class="soon">Připravujeme…</div></div>
+
+<footer>Cvičení můžete volně používat a sdílet.</footer>
+</div>
+</body>
+</html>

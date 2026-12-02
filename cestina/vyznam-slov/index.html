@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Význam slov – procvičování</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff8ef; --card:#ffffff; --ink:#2b2a35; --muted:#6f6c7d;
+  --line:#ece4d8; --accent:#ff7a45; --accent2:#4f7cff;
+  --ok:#21a366; --okbg:#e6f7ee; --bad:#e5484d; --badbg:#fdeceb;
+  --chip:#fff1c9; --chipb:#f2c94c; --sel:#4f7cff;
+  --s1:#ff9f68; --s2:#6fcf97; --s3:#56ccf2; --s4:#bb6bd9; --s5:#f2994a; --s6:#eb5757;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:20px;line-height:1.45}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 120px}
+header{text-align:center;margin-bottom:22px}
+header h1{font-size:2.1rem;font-weight:900;margin:.2em 0 .1em;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted);font-size:1rem}
+.name{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;font-weight:700}
+.name input{font:inherit;border:2px solid var(--line);border-radius:12px;padding:6px 12px;width:240px;background:#fff}
+section.task{background:var(--card);border-radius:22px;padding:20px 22px 22px;margin:18px 0;box-shadow:0 2px 0 var(--line),0 8px 24px rgba(80,60,20,.06);border-top:8px solid var(--c,var(--accent))}
+.task h2{margin:0 0 4px;font-size:1.3rem;font-weight:900;display:flex;align-items:center;gap:10px}
+.num{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;font-size:1.1rem;flex:none}
+.hint{color:var(--muted);margin:0 0 14px;font-size:1rem}
+.score{margin-left:auto;font-size:.95rem;font-weight:800;padding:3px 12px;border-radius:999px;background:#f4efe7;color:var(--muted);white-space:nowrap}
+.score.done{background:var(--okbg);color:var(--ok)}
+.sub{font-weight:800;margin:16px 0 8px}
+
+/* chips & zones */
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:58px;padding:10px;border:2px dashed var(--line);border-radius:16px;background:#fffdf8;margin-bottom:14px}
+.pool:empty::after{content:"Všechna slova jsou použitá 👍";color:var(--muted);font-size:.95rem;align-self:center}
+.chip{display:inline-block;padding:7px 16px;background:var(--chip);border:2px solid var(--chipb);border-radius:999px;font-weight:800;cursor:grab;user-select:none;touch-action:none;transition:transform .1s,box-shadow .1s}
+.chip:hover{transform:translateY(-1px);box-shadow:0 3px 0 var(--chipb)}
+.chip.selected{outline:3px solid var(--sel);outline-offset:2px}
+.ghost{position:fixed;pointer-events:none;z-index:1000;transform:rotate(-3deg) scale(1.06);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.dragging{opacity:.35}
+.slot{display:inline-flex;align-items:center;justify-content:center;min-width:150px;min-height:44px;padding:2px 6px;border:2px dashed #c9bfae;border-radius:999px;background:#faf6ef;vertical-align:middle;cursor:pointer}
+.slot:empty::after{content:"sem přetáhni";color:#b4a993;font-size:.85rem}
+.slot.hot,.basket.hot,.pool.hot{border-color:var(--sel);background:#eef3ff}
+.rows{display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 10px;border-radius:14px;border:2px solid transparent}
+.row .w{font-weight:800;min-width:90px}
+.row.ok{background:var(--okbg);border-color:#b8e6cc}
+.row.bad{background:var(--badbg);border-color:#f6c3c2}
+.mark{margin-left:auto;font-size:1.3rem}
+.fix{font-size:.9rem;color:var(--bad);font-weight:700}
+
+select{font:inherit;font-weight:700;padding:6px 10px;border:2px solid #c9bfae;border-radius:12px;background:#fff;cursor:pointer;min-width:150px}
+.sentence{line-height:2.4}
+.mirror{display:inline-block;min-width:90px;text-align:center;border-bottom:2px solid #c9bfae;font-weight:800;color:var(--accent2);line-height:1.6}
+
+/* checkboxes 4b */
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.cb{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer;font-weight:700;background:#fff;user-select:none}
+.cb input{width:22px;height:22px;accent-color:var(--accent2)}
+.cb:has(input:checked){border-color:var(--accent2);background:#eef3ff}
+
+/* 4c */
+.odd{display:flex;gap:8px;flex-wrap:wrap}
+.odd button{font:inherit;font-weight:800;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.odd button.x{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--bad);border-color:var(--bad);color:var(--muted);background:#fff6f6}
+
+/* baskets */
+.baskets{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.basket{min-height:150px;border:3px dashed var(--line);border-radius:18px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.basket h3{width:100%;margin:0 0 4px;font-size:1.05rem;font-weight:900}
+.basket.lich{background:#fff4f8;border-color:#f7c6d9}
+.basket.hanl{background:#f3f4f7;border-color:#cfd3dc}
+.chip.ok{background:var(--okbg);border-color:var(--ok)}
+.chip.bad{background:var(--badbg);border-color:var(--bad)}
+
+table{border-collapse:separate;border-spacing:0 8px;width:100%}
+th{text-align:left;color:var(--muted);font-size:.95rem;padding:0 8px}
+td{padding:4px 8px}
+td:first-child{font-weight:800}
+tr.ok td{background:var(--okbg)} tr.bad td{background:var(--badbg)}
+tr td:first-child{border-radius:12px 0 0 12px} tr td:last-child{border-radius:0 12px 12px 0}
+
+/* ano/ne */
+.yn{display:flex;gap:8px;margin-left:auto}
+.yn button{font:inherit;font-weight:900;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;min-width:70px}
+.yn button.on[data-v="ANO"]{background:#21a366;border-color:#21a366;color:#fff}
+.yn button.on[data-v="NE"]{background:#e5484d;border-color:#e5484d;color:#fff}
+.stmt{flex:1;min-width:240px}
+.stmt i{font-style:normal;font-weight:800;color:var(--accent2)}
+
+/* bottom bar & result */
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,248,239,.94);backdrop-filter:blur(6px);border-top:2px solid var(--line);padding:12px 16px;display:flex;gap:10px;justify-content:center;z-index:50}
+.btn{font:inherit;font-weight:900;font-size:1.05rem;padding:12px 24px;border-radius:16px;border:none;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.btn.main{background:var(--accent);color:#fff}
+.btn.soft{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.result{display:none;text-align:center;background:#fff;border-radius:22px;padding:22px;margin:18px 0;border:3px solid var(--accent)}
+.result.show{display:block}
+.result .big{font-size:2.4rem;font-weight:900;margin:0}
+.result .stars{font-size:2rem;letter-spacing:4px}
+.result p{margin:6px 0;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:rgba(40,30,20,.45);display:none;place-items:center;z-index:200;padding:16px}
+.overlay.show{display:grid}
+.dialog{background:#fff;border-radius:22px;padding:24px;max-width:380px;text-align:center}
+.dialog p{margin:0 0 16px;font-weight:700}
+.dialog .btns{display:flex;gap:10px;justify-content:center}
+@media (max-width:600px){body{font-size:18px}.baskets{grid-template-columns:1fr}.slot{min-width:120px}select{min-width:120px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a href="../../" style="display:inline-block;margin-bottom:6px;color:#6f6c7d;font-weight:700;text-decoration:none">← Všechna cvičení</a>
+  <div style="font-size:2.4rem">📝</div>
+  <h1>Písemka – Význam slov</h1>
+  <p>Přetahuj slova myší (nebo prstem), vybírej a klikej. Na konci stiskni <b>Zkontrolovat</b>.</p>
+  <div class="name">Test č. <span id="testNo"></span> &nbsp;·&nbsp; Jméno: <input id="jmeno" placeholder="napiš své jméno"></div>
+</header>
+
+<!-- 1 -->
+<section class="task" style="--c:var(--s1)" data-max="6">
+  <h2><span class="num">1</span>Slova souznačná <span class="score"></span></h2>
+  <p class="hint">Mají <b>stejný nebo podobný</b> význam. Přetáhni ke každému slovu slovo souznačné.</p>
+  <div class="pool zone" data-group="g1"></div>
+  <div class="rows" id="r1"></div>
+</section>
+
+<!-- 2 -->
+<section class="task" style="--c:var(--s2)" data-max="6">
+  <h2><span class="num">2</span>Slova protikladná <span class="score"></span></h2>
+  <p class="hint">Mají <b>opačný</b> význam. Vyber z nabídky slovo opačné.</p>
+  <div class="rows" id="r2"></div>
+</section>
+
+<!-- 3 -->
+<section class="task" style="--c:var(--s3)" data-max="4">
+  <h2><span class="num">3</span>Slova mnohoznačná <span class="score"></span></h2>
+  <p class="hint">Jedno slovo má <b>více významů</b>. Přetáhni slovo, které se hodí do obou vět.</p>
+  <div class="pool zone" data-group="g3"></div>
+  <div class="rows" id="r3"></div>
+</section>
+
+<!-- 4 -->
+<section class="task" style="--c:var(--s4)" data-max="12">
+  <h2><span class="num">4</span>Nadřazená, podřazená a souřadná <span class="score"></span></h2>
+  <div class="sub">a) Vyber slovo nadřazené.</div>
+  <div class="rows" id="r4a"></div>
+  <div class="sub">b) Zaškrtni všechna slova, která jsou <u>podřazená</u> danému slovu.</div>
+  <div class="rows" id="r4b"></div>
+  <div class="sub">c) Slova jsou souřadná – jedno mezi ně nepatří. Klikni na něj a škrtni ho.</div>
+  <div class="rows" id="r4c"></div>
+</section>
+
+<!-- 5 -->
+<section class="task" style="--c:var(--s5)" data-max="14">
+  <h2><span class="num">5</span>Slova citově zabarvená <span class="score"></span></h2>
+  <div class="sub">a) Roztřiď slova do košíků.</div>
+  <div class="pool zone" data-group="g5"></div>
+  <div class="baskets">
+    <div class="basket lich zone" data-group="g5" data-kind="lich"><h3>💗 Lichotivá (mazlivá)</h3></div>
+    <div class="basket hanl zone" data-group="g5" data-kind="hanl"><h3>😠 Hanlivá (ošklivá)</h3></div>
+  </div>
+  <div class="sub">b) Doplň tabulku. První řádek je vzor.</div>
+  <table>
+    <thead><tr><th>Slovo</th><th>Lichotivé 💗</th><th>Hanlivé 😠</th><th></th></tr></thead>
+    <tbody id="r5b"><tr><td>pes</td><td>pejsek</td><td>psisko</td><td></td></tr></tbody>
+  </table>
+</section>
+
+<!-- 6 -->
+<section class="task" style="--c:var(--s6)" data-max="8">
+  <h2><span class="num">6</span>ANO, nebo NE? <span class="score"></span></h2>
+  <p class="hint">Klikni na správnou odpověď.</p>
+  <div class="rows" id="r6"></div>
+</section>
+
+<div class="result" id="result">
+  <p class="big" id="resPts"></p>
+  <div class="stars" id="resStars"></div>
+  <p id="resMsg"></p>
+</div>
+</div>
+
+<div class="bar">
+  <button class="btn soft" id="reset">↺ Smazat odpovědi</button>
+  <button class="btn soft" id="newTest">🎲 Nový test</button>
+  <button class="btn main" id="check">✔ Zkontrolovat</button>
+</div>
+
+<div class="overlay" id="ov"><div class="dialog">
+  <p>Opravdu smazat všechny odpovědi? Test zůstane stejný.</p>
+  <div class="btns"><button class="btn soft" id="ovNo">Ne</button><button class="btn main" id="ovYes">Ano, znovu</button></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+/* ---------- NÁHODA SE SEMÍNKEM (stejné číslo testu = stejný test) ---------- */
+let rnd=Math.random;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const one=a=>a[Math.floor(rnd()*a.length)];
+const chip=(t,g,extra={})=>{const c=document.createElement('span');c.className='chip';c.textContent=t;c.dataset.group=g;c.dataset.value=t;Object.assign(c.dataset,extra);return c};
+const mark=()=>'<span class="mark"></span>';
+
+/* =====================================================================
+   DATABÁZE SLOV  – sem se dají přidávat další slova
+   ===================================================================== */
+
+// 1) Slova souznačná: [slovo, souznačné slovo]
+const SYN=[
+ ["velký","obrovský"],["veselý","radostný"],["běžet","utíkat"],["mluvit","povídat"],
+ ["hezký","pěkný"],["kluk","chlapec"],["chytrý","bystrý"],["doktor","lékař"],
+ ["kamarád","přítel"],["dívat se","koukat"],["křičet","řvát"],["ošklivý","škaredý"],
+ ["rychlý","hbitý"],["cesta","stezka"],["smutný","nešťastný"],["pomalu","zvolna"],
+ ["zlobit se","hněvat se"],["auto","automobil"],["maminka","matka"],["dárek","dar"]
+];
+
+// 2) Slova protikladná podle slovního druhu (nabídka se míchá jen v rámci druhu)
+const ANT={
+ adj:[["vysoký","nízký"],["teplý","studený"],["starý","mladý"],["dlouhý","krátký"],
+      ["tlustý","tenký"],["těžký","lehký"],["plný","prázdný"],["čistý","špinavý"],["veselý","smutný"],
+      ["mokrý","suchý"],["tvrdý","měkký"],["světlý","tmavý"],["sladký","hořký"],["hlučný","tichý"],["bohatý","chudý"]],
+ verb:[["otevřít","zavřít"],["smát se","plakat"],["rozsvítit","zhasnout"],["začít","skončit"],["přijít","odejít"],
+      ["dát","vzít"],["ztratit","najít"],["koupit","prodat"],["mluvit","mlčet"],["nastoupit","vystoupit"],["zvednout","položit"]],
+ noun:[["den","noc"],["léto","zima"],["pravda","lež"],["radost","smutek"],["sever","jih"],["přítel","nepřítel"],["začátek","konec"]],
+ adv:[["rychle","pomalu"],["brzy","pozdě"],["nahoře","dole"],["vpředu","vzadu"],["blízko","daleko"]]
+};
+
+// 3) Slova mnohoznačná: [slovo do mezery, základní tvar, věta 1, věta 2 (před mezerou), konec věty 2]
+const MNOHO=[
+ ["korunu","koruna","Král měl na hlavě zlatou","Za jednu","si koupím bonbon"],
+ ["list","list","Na stromě rostl zelený","Vytrhl jsem ze sešitu jeden",""],
+ ["myš","myš","Na stole leží počítačová","Kočka chytila",""],
+ ["kohoutek","kohoutek","V koupelně kape","Na dvoře se prochází malý",""],
+ ["oko","oko","Na punčocháčích mi uteklo","Pirát měl přes jedno","černou pásku"],
+ ["jazykem","jazyk","Pes mě olízl","Ve škole mluvíme českým",""],
+ ["zámku","zámek","Princezna bydlela na","Klíč zastrčím do",""],
+ ["kolo","kolo","K narozeninám jsem dostal nové","U auta se píchlo přední",""],
+ ["pero","pero","Ztratil jsem své plnicí","Na zemi leželo ptačí",""],
+ ["klíč","klíč","Od dveří jsem ztratil","Na začátku not se píše houslový",""],
+ ["ucho","ucho","Hrnek má ulomené","Do vody jsem si namočil levé",""],
+ ["nohu","noha","Stůl má jednu","Na lyžích jsem si zlomil",""]
+];
+
+// 4) Skupiny slov: nadřazené slovo + podřazená (souřadná) slova. jedno:true = jednoslovný název
+const CATS=[
+ {n:"ovoce",jedno:1,m:["jablko","švestka","banán","meruňka","pomeranč","citron"]},
+ {n:"zelenina",jedno:1,m:["mrkev","cibule","okurka","paprika","rajče","petržel"]},
+ {n:"květiny",jedno:1,m:["růže","tulipán","sněženka","kopretina","pampeliška","fialka"]},
+ {n:"nářadí",jedno:1,m:["kladivo","pila","šroubovák","kleště","sekera"]},
+ {n:"hudební nástroje",m:["housle","kytara","buben","flétna","klavír"]},
+ {n:"domácí zvířata",m:["pes","kočka","kráva","koza","ovce","kůň"]},
+ {n:"ptáci",jedno:1,m:["vrabec","kos","sýkora","čáp","sova","straka"]},
+ {n:"ryby",jedno:1,m:["kapr","štika","pstruh","sumec","candát"]},
+ {n:"nábytek",jedno:1,m:["stůl","židle","skříň","postel","křeslo"]},
+ {n:"nádobí",jedno:1,m:["hrnec","talíř","hrnek","pánev","mísa"]},
+ {n:"oblečení",jedno:1,m:["tričko","kalhoty","sukně","svetr","bunda"]},
+ {n:"dny v týdnu",m:["pondělí","úterý","středa","čtvrtek","pátek"]},
+ {n:"měsíce",jedno:1,m:["leden","únor","březen","duben","květen"]},
+ {n:"barvy",jedno:1,m:["modrá","zelená","žlutá","červená","oranžová"]},
+ {n:"dopravní prostředky",m:["vlak","autobus","tramvaj","letadlo","loď"]},
+ {n:"stromy",jedno:1,m:["dub","buk","smrk","borovice","lípa"]}
+];
+
+// 5) Slova citově zabarvená
+const LICH=["kočička","mamínka","sluníčko","ručička","pejsek","zajíček","domeček","tatínek","koníček","srdíčko","kytička","holčička","očičko","nožička"];
+const HANL=["psisko","chlapisko","nožisko","ručisko","babizna","bába","dědek","barák","herka","očisko"];
+// tabulka: [slovo, lichotivé, hanlivé, rušivé slovo do nabídky]
+const TROJ=[
+ ["ruka","ručička","ručisko","rukáv"],["noha","nožička","nožisko","nožní"],["oko","očičko","očisko","oční"],
+ ["dům","domeček","barák","domov"],["kůň","koníček","herka","koňský"],["děda","dědeček","dědek","dědův"]
+];
+
+/* ===================================================================== */
+
+const sel=(opts,ans)=>`<select data-answer="${ans}"><option value="">– vyber –</option>${shuffle(opts).map(o=>`<option>${o}</option>`).join('')}</select>`;
+
+function genYN(){
+  const synP=()=>one(SYN), antP=()=>{const k=one(Object.keys(ANT));return one(ANT[k])};
+  const cat1=()=>one(CATS.filter(c=>c.jedno));
+  const G=[
+    t=>{const p=t?synP():antP();return `Slova <i>${p[0]}</i> a <i>${p[1]}</i> jsou slova souznačná.`},
+    t=>{const p=t?antP():synP();return `Slova <i>${p[0]}</i> a <i>${p[1]}</i> jsou slova protikladná.`},
+    t=>{const c=cat1(),m=one(c.m);return t?`Slovo <i>${c.n}</i> je nadřazené slovu <i>${m}</i>.`:`Slovo <i>${m}</i> je nadřazené slovu <i>${c.n}</i>.`},
+    t=>{const c=cat1(),m=one(c.m);return t?`Slovo <i>${m}</i> je podřazené slovu <i>${c.n}</i>.`:`Slovo <i>${c.n}</i> je podřazené slovu <i>${m}</i>.`},
+    t=>{const c=one(CATS);let w=pick(c.m,3);if(!t){const o=one(CATS.filter(x=>x!==c));w=shuffle([w[0],w[1],one(o.m)])}return `Slova <i>${w.join(', ')}</i> jsou slova souřadná.`},
+    t=>`Slovo <i>${t?one(LICH):one(HANL)}</i> je slovo lichotivé.`,
+    t=>`Slovo <i>${t?one(HANL):one(LICH)}</i> je slovo hanlivé.`,
+    t=>{const w=one(MNOHO)[1];return t?`Slovo <i>${w}</i> má více významů.`:`Slovo <i>${w}</i> má jen jeden význam.`}
+  ];
+  const gs=shuffle(G), tr=shuffle([1,1,1,1,0,0,0,0]), out=[];
+  gs.forEach((g,i)=>out.push([g(!!tr[i]),tr[i]?"ANO":"NE"]));
+  return shuffle(out);
+}
+
+let seed=0;
+function build(sd){
+  seed=sd; rnd=mulberry32(sd);
+  $('#testNo').textContent=sd;
+  try{history.replaceState(null,'','#t'+sd)}catch(e){}
+
+  // 1 souznačná
+  const d1=pick(SYN,6);
+  const p1=$('[data-group="g1"].pool'); p1.innerHTML='';
+  shuffle(d1.map(d=>d[1])).forEach(w=>p1.appendChild(chip(w,'g1')));
+  $('#r1').innerHTML=d1.map(([w,a])=>`<div class="row" data-k="slot"><span class="w">${w}</span> – <span class="slot zone single" data-group="g1" data-answer="${a}"></span><span class="fix"></span>${mark()}</div>`).join('');
+
+  // 2 protikladná
+  const all=[];Object.entries(ANT).forEach(([k,ps])=>ps.forEach(p=>all.push([k,p])));
+  const d2=pick(all,6);
+  $('#r2').innerHTML=d2.map(([k,[w,a]])=>{
+    const dis=pick(ANT[k].filter(p=>p[0]!==w).map(p=>p[1]).filter(x=>x!==a&&x!==w),2);
+    return `<div class="row" data-k="select"><span class="w">${w}</span> – ${sel([a,...dis],a)}<span class="fix"></span>${mark()}</div>`}).join('');
+
+  // 3 mnohoznačná
+  const d3=pick(MNOHO,4);
+  const p3=$('[data-group="g3"].pool'); p3.innerHTML='';
+  shuffle(d3.map(d=>d[0])).forEach(w=>p3.appendChild(chip(w,'g3')));
+  $('#r3').innerHTML=d3.map(([a,,s1,s2,end],i)=>`<div class="row sentence" data-k="slot"><span>${i+1}. ${s1} <span class="slot zone single" data-group="g3" data-answer="${a}"></span>. ${s2} <span class="mirror">……</span>${end?' '+end:''}.</span><span class="fix"></span>${mark()}</div>`).join('');
+
+  // 4 skupiny – každá podúloha jiné skupiny
+  const cs=shuffle(CATS), A=cs.slice(0,4), B=cs.slice(4,8), C=cs.slice(8,12);
+  $('#r4a').innerHTML=A.map(c=>{
+    const opts=[c.n,...pick(CATS.filter(x=>x!==c).map(x=>x.n),2)];
+    return `<div class="row" data-k="select"><span class="w">${pick(c.m,3).join(', ')}</span> → ${sel(opts,c.n)}<span class="fix"></span>${mark()}</div>`}).join('');
+  $('#r4b').innerHTML=B.map(c=>{
+    const ok=pick(c.m,3), others=CATS.filter(x=>x!==c).flatMap(x=>x.m), bad=pick(others,2);
+    const opts=shuffle([...ok.map(o=>[o,1]),...bad.map(o=>[o,0])]);
+    return `<div class="row" data-k="checks"><span class="w">${c.n}:</span><span class="checks">${opts.map(([o,k])=>`<label class="cb"><input type="checkbox" data-ok="${k}">${o}</label>`).join('')}</span><span class="fix"></span>${mark()}</div>`}).join('');
+  $('#r4c').innerHTML=C.map(c=>{
+    const odd=one(one(CATS.filter(x=>x!==c)).m);
+    const ws=shuffle([...pick(c.m,3).map(w=>[w,0]),[odd,1]]);
+    return `<div class="row" data-k="odd"><span class="odd">${ws.map(([w,k])=>`<button type="button" data-odd="${k}">${w}</button>`).join('')}</span><span class="fix"></span>${mark()}</div>`}).join('');
+
+  // 5b tabulka (vybrat dřív, aby se slova neopakovala v 5a)
+  const d5b=pick(TROJ,3), used=new Set(d5b.flatMap(t=>[t[1],t[2]]));
+  // 5a košíky
+  const p5=$('[data-group="g5"].pool'); p5.innerHTML='';
+  document.querySelectorAll('.basket .chip').forEach(c=>c.remove());
+  const l5=pick(LICH.filter(w=>!used.has(w)&&w!=='pejsek'),4).map(w=>[w,'lich']);
+  const h5=pick(HANL.filter(w=>!used.has(w)&&w!=='psisko'),4).map(w=>[w,'hanl']);
+  shuffle([...l5,...h5]).forEach(([w,k])=>p5.appendChild(chip(w,'g5',{kind:k})));
+  const tb=$('#r5b'); tb.querySelectorAll('tr:not(:first-child)').forEach(r=>r.remove());
+  d5b.forEach(([w,l,h,x])=>{const o=[l,h,x];const tr=document.createElement('tr');tr.dataset.k='tr';tr.innerHTML=`<td>${w}</td><td>${sel(o,l)}</td><td>${sel(o,h)}</td><td class="mark"></td>`;tb.appendChild(tr)});
+
+  // 6 ANO / NE
+  $('#r6').innerHTML=genYN().map(([s,a],i)=>`<div class="row" data-k="yn" data-answer="${a}"><span class="stmt">${i+1}. ${s}</span><span class="yn"><button type="button" data-v="ANO">ANO</button><button type="button" data-v="NE">NE</button></span><span class="mark" style="margin-left:6px"></span></div>`).join('');
+
+  document.querySelectorAll('.score').forEach(s=>{s.textContent='';s.classList.remove('done')});
+  $('#result').classList.remove('show');
+  checked=false; selected=null;
+}
+
+/* ---------- DRAG & DROP (mouse + touch) ---------- */
+let drag=null, selected=null, checked=false;
+const poolOf=g=>document.querySelector(`.pool[data-group="${g}"]`);
+function place(c,zone){
+  if(zone.classList.contains('single')){
+    const ex=zone.querySelector('.chip');
+    if(ex&&ex!==c) poolOf(ex.dataset.group).appendChild(ex);
+  }
+  zone.appendChild(c);
+  c.classList.remove('ok','bad');
+  updateMirrors(); if(checked) grade(false);
+}
+function updateMirrors(){
+  document.querySelectorAll('#r3 .row').forEach(r=>{const c=r.querySelector('.slot .chip');r.querySelector('.mirror').textContent=c?c.textContent:'……'});
+}
+function zoneAt(x,y,g){
+  const el=document.elementFromPoint(x,y); const z=el&&el.closest('.zone');
+  return z&&z.dataset.group===g?z:null;
+}
+document.addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.chip'); if(!c) return;
+  e.preventDefault();
+  drag={c,x:e.clientX,y:e.clientY,moved:false,ghost:null,hot:null};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){
+    drag.moved=true; const r=drag.c.getBoundingClientRect();
+    drag.dx=drag.x-r.left; drag.dy=drag.y-r.top;
+    drag.ghost=drag.c.cloneNode(true); drag.ghost.classList.add('ghost'); drag.ghost.classList.remove('selected');
+    document.body.appendChild(drag.ghost); drag.c.classList.add('dragging');
+    if(selected){selected.classList.remove('selected');selected=null}
+  }
+  if(drag.moved){
+    drag.ghost.style.left=(e.clientX-drag.dx)+'px'; drag.ghost.style.top=(e.clientY-drag.dy)+'px';
+    const z=zoneAt(e.clientX,e.clientY,drag.c.dataset.group);
+    if(drag.hot!==z){drag.hot&&drag.hot.classList.remove('hot');z&&z.classList.add('hot');drag.hot=z}
+  }
+});
+document.addEventListener('pointerup',e=>{
+  if(!drag) return;
+  const d=drag; drag=null;
+  if(d.moved){
+    d.ghost.remove(); d.c.classList.remove('dragging'); d.hot&&d.hot.classList.remove('hot');
+    const z=zoneAt(e.clientX,e.clientY,d.c.dataset.group); if(z) place(d.c,z);
+  }else{
+    // tap: select chip (or put back to pool if it sits in a slot and is already selected)
+    if(selected===d.c){d.c.classList.remove('selected');selected=null;return}
+    selected&&selected.classList.remove('selected');
+    selected=d.c; d.c.classList.add('selected');
+  }
+});
+document.addEventListener('pointercancel',()=>{if(drag){drag.ghost&&drag.ghost.remove();drag.c.classList.remove('dragging');drag.hot&&drag.hot.classList.remove('hot');drag=null}});
+document.addEventListener('click',e=>{
+  if(e.target.closest('.chip')) return;
+  const z=e.target.closest('.zone');
+  if(z&&selected&&z.dataset.group===selected.dataset.group){selected.classList.remove('selected');place(selected,z);selected=null;return}
+  // 4c cross out
+  const b=e.target.closest('.odd button');
+  if(b){b.parentNode.querySelectorAll('button').forEach(x=>x!==b&&x.classList.remove('x'));b.classList.toggle('x');if(checked)grade(false);return}
+  // 6 yes/no
+  const y=e.target.closest('.yn button');
+  if(y){y.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===y));if(checked)grade(false);return}
+});
+document.addEventListener('change',()=>{if(checked)grade(false)});
+
+/* ---------- GRADING ---------- */
+function setRow(r,ok,fix=''){
+  r.classList.toggle('ok',ok); r.classList.toggle('bad',!ok);
+  const m=r.querySelector('.mark'); if(m) m.textContent=ok?'✅':'❌';
+  const f=r.querySelector('.fix'); if(f) f.textContent='';
+}
+function grade(scroll){
+  checked=true; let total=0;
+  document.querySelectorAll('section.task').forEach(sec=>{
+    let pts=0;
+    sec.querySelectorAll('[data-k]').forEach(r=>{
+      const k=r.dataset.k; let ok=false;
+      if(k==='slot'){const s=r.querySelector('.slot');const c=s.querySelector('.chip');ok=!!c&&c.dataset.value===s.dataset.answer;pts+=ok?1:0}
+      else if(k==='select'){const s=r.querySelector('select');ok=s.value===s.dataset.answer;pts+=ok?1:0}
+      else if(k==='checks'){ok=[...r.querySelectorAll('input')].every(i=>i.checked===(i.dataset.ok==='1'));pts+=ok?1:0}
+      else if(k==='odd'){const x=r.querySelector('button.x');ok=!!x&&x.dataset.odd==='1';pts+=ok?1:0}
+      else if(k==='tr'){const ss=r.querySelectorAll('select');let n=0;ss.forEach(s=>{if(s.value===s.dataset.answer)n++});pts+=n;ok=n===2}
+      else if(k==='yn'){const on=r.querySelector('button.on');ok=!!on&&on.dataset.v===r.dataset.answer;pts+=ok?1:0}
+      setRow(r,ok);
+    });
+    // 5a baskets
+    sec.querySelectorAll('.basket .chip, .pool[data-group="g5"] .chip').forEach(c=>{
+      const b=c.closest('.basket'); const ok=!!b&&b.dataset.kind===c.dataset.kind;
+      c.classList.toggle('ok',ok); c.classList.toggle('bad',!ok); pts+=ok?1:0;
+    });
+    const max=+sec.dataset.max; const sc=sec.querySelector('.score');
+    sc.textContent=`${pts} / ${max} b.`; sc.classList.toggle('done',pts===max);
+    total+=pts;
+  });
+  const g=total>=45?1:total>=37?2:total>=26?3:total>=15?4:5;
+  const stars=['','⭐⭐⭐⭐⭐','⭐⭐⭐⭐','⭐⭐⭐','⭐⭐','⭐'][g];
+  const msg=['','Výborně! Jsi jednička! 🎉','Moc hezké! Jen pár chybiček. 👍','Dobrá práce, ještě trochu procvičit. 💪','Zkus to ještě jednou, zvládneš to! 🙂','Nevadí – projdeme to spolu a zkusíme znovu. 🤗'][g];
+  const n=$('#jmeno').value.trim();
+  $('#resPts').textContent=`${total} z 50 bodů`;
+  $('#resStars').textContent=stars;
+  $('#resMsg').innerHTML=`${n?n+', ':''}${msg}<br><small>Známka (orientačně): <b>${g}</b> · Chyby jsou označené ❌ – můžeš je opravit a zkontrolovat znovu.</small>`;
+  $('#result').classList.add('show');
+  if(scroll) $('#result').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('#check').onclick=()=>grade(true);
+const newSeed=()=>1000+Math.floor(Math.random()*9000);
+$('#newTest').onclick=()=>{build(newSeed());window.scrollTo({top:0,behavior:'smooth'})};
+$('#reset').onclick=()=>$('#ov').classList.add('show');
+$('#ovNo').onclick=()=>$('#ov').classList.remove('show');
+$('#ovYes').onclick=()=>{$('#ov').classList.remove('show');build(seed);window.scrollTo({top:0,behavior:'smooth'})};
+const hm=(location.hash||'').match(/^#t(\d+)$/);
+build(hm?+hm[1]:newSeed());
+</script>
+</body>
+</html>

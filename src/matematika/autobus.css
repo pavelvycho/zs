@@ -1,0 +1,11 @@
+.road{display:flex;align-items:center;justify-content:center;gap:6px;font-size:1.6rem;margin-bottom:14px;flex-wrap:wrap}
+.road .stop{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;font-size:1rem;font-weight:900}
+.road .dots{color:#9aa7c0;font-size:1rem}
+.tw{overflow-x:auto}
+table{border-collapse:separate;border-spacing:6px;margin:0 auto}
+th{font-size:.95rem;color:var(--muted);font-weight:800;text-align:center;white-space:nowrap}
+tbody th{text-align:left;padding-right:8px}
+th small{font-weight:700}
+td{text-align:center}
+.dash{display:inline-grid;place-items:center;width:62px;height:54px;color:#b8c2d6;font-weight:900}
+@media (max-width:600px){.dash{width:52px}}

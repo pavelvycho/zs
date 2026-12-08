@@ -9,7 +9,11 @@ Interaktivní cvičení pro žáky základní školy. Běží přímo v prohlí�
 | Předmět | Cvičení | Ročník | Adresa |
 |---|---|---|---|
 | Český jazyk | Význam slov | 2. třída | [cestina/vyznam-slov](https://pavelvycho.github.io/zs/cestina/vyznam-slov/) |
-| Český jazyk | Slovo, slabika, hláska | 2. třída | [cestina/slovo-slabika-hlaska](https://pavelvycho.github.io/zs/cestina/slovo-slabika-hlaska/) |
+| Český jazyk | Slovo, slabika, hláska | 2. třída | [cestina/slovo-slabika-hlaska](https://pavelvycho.github.io/zs/| Matematika (Hejný) | Sousedé | 1.–3. třída | [matematika/sousede](https://pavelvycho.github.io/zs/matematika/sousede/) |
+| Matematika (Hejný) | Součtové trojúhelníky | 1.–3. třída | [matematika/soucetove-trojuhelniky](https://pavelvycho.github.io/zs/matematika/soucetove-trojuhelniky/) |
+| Matematika (Hejný) | Hadi | 1.–3. třída | [matematika/hadi](https://pavelvycho.github.io/zs/matematika/hadi/) |
+| Matematika (Hejný) | Autobus | 1.–3. třída | [matematika/autobus](https://pavelvycho.github.io/zs/matematika/autobus/) |
+cestina/slovo-slabika-hlaska/) |
 
 ## Jak testy fungují
 
@@ -46,12 +50,24 @@ Slova jsou v souboru `cestina/slovo-slabika-hlaska/index.html` v bloku **DATABÁ
 | `SAMO` | slova pro hledání samohlásek |
 | `DOPLN` | `["slovo s _", krátká, dlouhá, správná]` |
 
+## Trenažéry Hejného matematiky
+
+- Úlohy se generují nekonečně – **✔ Zkontrolovat**, pak **➜ Další úloha**.
+- Úroveň: ⭐ čísla do 20, ⭐⭐ do 50, ⭐⭐⭐ do 100 (prohlížeč si ji pamatuje).
+- Počítá se, kolik úloh bylo správně na první pokus, a série 🔥 bez chyby.
+- Každá úloha jde jednoznačně dopočítat – generátor to před zobrazením ověří.
+
+Zdroje trenažérů jsou ve složce `src/matematika/` (společná šablona `_sablona.html` + generátor `<prostředí>.js` + styl `<prostředí>.css`).
+Po úpravě stránky znovu sestavíte příkazem `python3 src/build.py`.
+
 ## Struktura
 
 ```
 index.html                 přehled všech cvičení
 cestina/vyznam-slov/       test Význam slov
 cestina/slovo-slabika-hlaska/  test Slovo, slabika, hláska
+matematika/<prostředí>/    trenažéry Hejného matematiky (sestavené)
+src/                       zdroje trenažérů a skript build.py
 ```
 
 Nové cvičení: vytvořit složku `předmět/název/` s vlastním `index.html` a přidat odkaz na kartu v hlavním `index.html`.

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} – Hejného matematika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f7ff;--card:#fff;--ink:#23283a;--muted:#687089;--line:#dde5f2;--c:{{COLOR}};
+  --ok:#21a366;--okbg:#e6f7ee;--bad:#e5484d;--badbg:#fdeceb;--given:#eef3fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:20px;line-height:1.45}
+.wrap{max-width:900px;margin:0 auto;padding:22px 16px 120px}
+.back{display:inline-block;color:var(--muted);font-weight:700;text-decoration:none;margin-bottom:6px}
+header{text-align:center;margin-bottom:16px}
+header h1{font-size:2.1rem;font-weight:900;margin:.1em 0}
+header p{margin:0;color:var(--muted);font-size:1rem}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin:16px 0}
+.levels{display:flex;gap:6px;background:#fff;padding:5px;border-radius:14px;border:2px solid var(--line)}
+.levels button{font:inherit;font-weight:800;font-size:.95rem;border:none;background:transparent;padding:6px 12px;border-radius:10px;cursor:pointer;color:var(--muted)}
+.levels button.on{background:var(--c);color:#fff}
+.stats{display:flex;gap:8px}
+.stat{background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 12px;font-weight:800;font-size:.95rem;text-align:center}
+.stat b{display:block;font-size:1.3rem;color:var(--c);line-height:1.1}
+.card{background:var(--card);border-radius:24px;padding:24px 20px;border-top:8px solid var(--c);box-shadow:0 2px 0 var(--line),0 8px 24px rgba(30,50,90,.07);min-height:260px}
+.zadani{font-weight:800;margin:0 0 18px;text-align:center}
+.zadani .hl{display:inline-block;background:var(--c);color:#fff;border-radius:10px;padding:0 10px}
+.num{font:inherit;font-weight:900;font-size:1.35rem;width:62px;height:54px;text-align:center;border-radius:14px;display:inline-grid;place-items:center;vertical-align:middle}
+span.num{background:var(--given);border:2px solid var(--line)}
+input.num{border:3px dashed #a9b7d0;background:#fff;color:#2457d6;outline:none;padding:0}
+input.num:focus{border-style:solid;border-color:var(--c)}
+input.num.ok{border:3px solid var(--ok);background:var(--okbg);color:var(--ok)}
+input.num.bad{border:3px solid var(--bad);background:var(--badbg);color:var(--bad)}
+input.num.small{width:50px;height:40px;font-size:1.1rem;border-radius:10px}
+.msg{min-height:34px;text-align:center;font-weight:800;margin-top:18px;font-size:1.1rem}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.info{color:var(--muted)}
+.help{margin-top:16px;background:#fff;border-radius:18px;border:2px solid var(--line);padding:4px 18px}
+.help summary{cursor:pointer;font-weight:800;padding:10px 0}
+.help p,.help li{color:var(--muted);font-size:1rem}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(242,247,255,.94);backdrop-filter:blur(6px);border-top:2px solid var(--line);padding:12px 16px;display:flex;gap:10px;justify-content:center;z-index:50}
+.btn{font:inherit;font-weight:900;font-size:1.05rem;padding:12px 24px;border-radius:16px;border:none;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.btn.main{background:var(--c);color:#fff}
+.btn.soft{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.confetti{position:fixed;top:-20px;font-size:26px;pointer-events:none;z-index:300;animation:fall 1.6s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@media (max-width:600px){body{font-size:18px}.num{width:52px;height:48px;font-size:1.2rem}}
+{{EXTRA_CSS}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="../../">← Všechna cvičení</a>
+  <div style="font-size:2.4rem">{{EMOJI}}</div>
+  <h1>{{TITLE}}</h1>
+  <p>{{INTRO}}</p>
+</header>
+
+<div class="top">
+  <div class="levels" id="levels">
+    <button data-l="20" class="on">⭐ do 20</button>
+    <button data-l="50">⭐⭐ do 50</button>
+    <button data-l="100">⭐⭐⭐ do 100</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sOk">0</b>správně</div>
+    <div class="stat"><b id="sAll">0</b>úloh</div>
+    <div class="stat"><b id="sStreak">0</b>🔥 v řadě</div>
+  </div>
+</div>
+
+<div class="card">
+  <div id="task"></div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<details class="help"><summary>❓ Jak na to</summary>{{HELP}}</details>
+</div>
+
+<div class="bar">
+  <button class="btn soft" id="next">➜ Další úloha</button>
+  <button class="btn main" id="check">✔ Zkontrolovat</button>
+</div>
+
+<script>
+/* ---------- společný základ trenažérů ---------- */
+const $=s=>document.querySelector(s);
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cell=(v,hidden,cls='')=>hidden?`<input class="num ${cls}" inputmode="numeric" autocomplete="off" maxlength="3" data-ans="${v}">`:`<span class="num ${cls}">${v}</span>`;
+
+/* Řešitelnost: rovnice tvaru Σ koef·x = k. Opakovaně dopočítává rovnice
+   s jedinou neznámou. Vrací true, když jde dopočítat všechno. */
+function solvable(n,eqs,known){
+  const K=new Set(known);let changed=true;
+  while(changed){changed=false;
+    for(const e of eqs){const un=e.t.filter(([i])=>!K.has(i));if(un.length===1){K.add(un[0][0]);changed=true}}}
+  return K.size===n;
+}
+/* vybere skrytá políčka tak, aby úloha šla jednoznačně dopočítat */
+function pickHidden(n,eqs,hideCount,allowed){
+  allowed=allowed||[...Array(n).keys()];
+  for(let t=0;t<400;t++){
+    const hid=new Set(shuffle(allowed).slice(0,hideCount));
+    const known=[...Array(n).keys()].filter(i=>!hid.has(i));
+    if(solvable(n,eqs,known)) return hid;
+  }
+  return null;
+}
+
+const S={L:20,ok:0,all:0,streak:0,checked:false};
+try{const l=+localStorage.getItem('hejny-level');if([20,50,100].includes(l))S.L=l}catch(e){}
+function setLevel(l){S.L=l;document.querySelectorAll('#levels button').forEach(b=>b.classList.toggle('on',+b.dataset.l===l));try{localStorage.setItem('hejny-level',l)}catch(e){}}
+function msg(t,c){const m=$('#msg');m.textContent=t;m.className='msg '+(c||'')}
+function stats(){$('#sOk').textContent=S.ok;$('#sAll').textContent=S.all;$('#sStreak').textContent=S.streak}
+function newTask(){
+  let g=null;for(let i=0;i<50&&!g;i++)g=GEN(S.L);
+  $('#task').innerHTML=g;S.checked=false;msg('Vyplň prázdná okénka.','info');
+  const f=document.querySelector('#task input');if(f&&window.matchMedia&&matchMedia('(pointer:fine)').matches)f.focus();
+}
+function confetti(){const e=['🎉','⭐','✨','🎈','🌟'];for(let i=0;i<14;i++){const s=document.createElement('span');s.className='confetti';s.textContent=e[i%e.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
+function check(){
+  const ins=[...document.querySelectorAll('#task input[data-ans]')];
+  if(ins.some(i=>i.value.trim()==='')){msg('Ještě nejsou vyplněná všechna okénka. ✏️','info');return}
+  let bad=0;
+  ins.forEach(i=>{const ok=i.value.trim()===i.dataset.ans;i.classList.toggle('ok',ok);i.classList.toggle('bad',!ok);if(!ok)bad++});
+  if(!S.checked){S.all++;if(!bad){S.ok++;S.streak++}else S.streak=0;S.checked=true;stats()}
+  if(!bad){msg(['Výborně! 🎉','Super, správně! ⭐','Paráda! 👏','Přesně tak! 🌟'][rint(0,3)],'ok');confetti()}
+  else msg(bad===1?'Jedno číslo nesedí – oprav červené okénko.':`${bad} čísla nesedí – oprav červená okénka.`,'bad');
+}
+document.addEventListener('input',e=>{if(e.target.matches('input.num')){e.target.value=e.target.value.replace(/[^0-9]/g,'');e.target.classList.remove('ok','bad')}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const ins=[...document.querySelectorAll('#task input')];const i=ins.indexOf(document.activeElement);const nx=ins.slice(i+1).find(x=>!x.value);if(nx)nx.focus();else check()}});
+$('#levels').onclick=e=>{const b=e.target.closest('button');if(b){setLevel(+b.dataset.l);newTask()}};
+$('#check').onclick=check;$('#next').onclick=newTask;
+
+/* ---------- generátor tohoto prostředí ---------- */
+{{GEN_JS}}
+
+setLevel(S.L);stats();newTask();
+</script>
+</body>
+</html>

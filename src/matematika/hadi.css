@@ -1,0 +1,6 @@
+.snake{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;row-gap:18px}
+.circ .num{border-radius:50%;width:62px;height:62px}
+.arr{display:inline-flex;flex-direction:column;align-items:center;margin:0 2px;min-width:64px}
+.arr .lbl{font-weight:900;color:var(--c);font-size:1.1rem;display:inline-flex;align-items:center;gap:2px;min-height:40px}
+.arr .line{font-size:2rem;line-height:.6;color:#9aa7c0}
+@media (max-width:600px){.circ .num{width:52px;height:52px}.arr{min-width:52px}}

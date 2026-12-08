@@ -128,12 +128,13 @@ tr td:first-child{border-radius:12px 0 0 12px} tr td:last-child{border-radius:0 
 .basket.dv{background:#f1fbf3;border-color:#bfe6c8}
 .gapword{font-size:1.35rem;font-weight:900;min-width:120px;letter-spacing:.04em}
 .gapword b{display:inline-block;min-width:34px;text-align:center;border-bottom:3px solid #c9bfae;color:var(--accent2)}
-.seq{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.seq .pool{margin:0;min-height:52px;padding:6px 8px}
+.seq{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1}
+.seq .slots{display:flex;gap:8px;flex-wrap:nowrap}
+.seq .pool{margin:0;min-height:52px;padding:6px 8px;min-width:260px}
 .seq .slot{min-width:84px}
 .seq .slot:empty::after{content:"?"}
 .seq .pool:empty::after{content:"✓";font-size:1rem}
-@media (max-width:600px){.baskets.three{grid-template-columns:1fr}}
+@media (max-width:600px){.baskets.three{grid-template-columns:1fr}.seq .slot{min-width:64px}.seq .pool{min-width:0;width:100%}}
 </style>
 </head>
 <body>
@@ -280,9 +281,11 @@ const SAMO=["malina","telefon","kůň","pírko","sýr","okno","auto","louka","sl
 const KRATKE=["a","e","i","y","o","u"], DLOUHE=["á","é","í","ý","ó","ú","ů"], DVOJ=["ou","au","eu"];
 
 // 8) Doplň samohlásku: [slovo s _, krátká, dlouhá, správně]
-const DOPLN=[["m_ma","a","á","á"],["k_lo","o","ó","o"],["r_ba","y","ý","y"],["d_m","u","ů","ů"],["s_r","y","ý","ý"],
+const DOPLN=[["k_lo","o","ó","o"],["r_ba","y","ý","y"],["d_m","u","ů","ů"],["s_r","y","ý","ý"],
  ["k_ň","u","ů","ů"],["p_sek","i","í","í"],["tr_va","a","á","á"],["m_ře","o","ó","o"],["l_d","e","é","e"],
- ["ml_ko","e","é","é"],["r_že","u","ů","ů"],["l_pa","i","í","í"],["n_s","o","ó","o"],["v_la","i","í","i"]];
+ ["ml_ko","e","é","é"],["r_že","u","ů","ů"],["l_pa","i","í","í"],["n_s","o","ó","o"],
+ ["st_l","u","ů","ů"],["k_že","u","ů","ů"],["kl_č","i","í","í"],["j_dlo","i","í","í"]];
+// Pozor: nepřidávat slova, kde dávají smysl obě varianty (vila/víla, mama/máma)
 
 // pro ANO/NE
 const DVOJ_SLOVA=["auto","louka","houba","moucha","koupel","mouka"], BEZ_DVOJ=["ryba","kolo","máma","strom","lopata"];
@@ -338,7 +341,7 @@ function build(sd){
   $('#r4').innerHTML=pick(SKLADANI,4).map((s,i)=>{
     const syl=s.split('-'); let sh; do{sh=shuffle(syl)}while(sh.join()===syl.join());
     const g='g4_'+i;
-    return `<div class="row" data-k="seq"><span class="seq"><span class="pool zone" data-group="${g}">${sh.map(x=>`<span class="chip" data-group="${g}" data-value="${x}">${x}</span>`).join('')}</span> → ${syl.map(x=>`<span class="slot zone single" data-group="${g}" data-answer="${x}"></span>`).join('')}</span>${mark()}</div>`}).join('');
+    return `<div class="row" data-k="seq"><span class="seq"><span class="pool zone" data-group="${g}">${sh.map(x=>`<span class="chip" data-group="${g}" data-value="${x}">${x}</span>`).join('')}</span><span class="slots">${syl.map(x=>`<span class="slot zone single" data-group="${g}" data-answer="${x}"></span>`).join('')}</span></span>${mark()}</div>`}).join('');
 
   // 5 hlásky – vždy aspoň 1 slovo s ch
   const c5=one(HLASKY.sCh);

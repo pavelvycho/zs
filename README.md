@@ -9,11 +9,11 @@ Interaktivní cvičení pro žáky základní školy. Běží přímo v prohlí�
 | Předmět | Cvičení | Ročník | Adresa |
 |---|---|---|---|
 | Český jazyk | Význam slov | 2. třída | [cestina/vyznam-slov](https://pavelvycho.github.io/zs/cestina/vyznam-slov/) |
-| Český jazyk | Slovo, slabika, hláska | 2. třída | [cestina/slovo-slabika-hlaska](https://pavelvycho.github.io/zs/| Matematika (Hejný) | Sousedé | 1.–3. třída | [matematika/sousede](https://pavelvycho.github.io/zs/matematika/sousede/) |
+| Český jazyk | Slovo, slabika, hláska | 2. třída | [cestina/slovo-slabika-hlaska](https://pavelvycho.github.io/zs/cestina/slovo-slabika-hlaska/) |
+| Matematika (Hejný) | Sousedé | 1.–3. třída | [matematika/sousede](https://pavelvycho.github.io/zs/matematika/sousede/) |
 | Matematika (Hejný) | Součtové trojúhelníky | 1.–3. třída | [matematika/soucetove-trojuhelniky](https://pavelvycho.github.io/zs/matematika/soucetove-trojuhelniky/) |
 | Matematika (Hejný) | Hadi | 1.–3. třída | [matematika/hadi](https://pavelvycho.github.io/zs/matematika/hadi/) |
 | Matematika (Hejný) | Autobus | 1.–3. třída | [matematika/autobus](https://pavelvycho.github.io/zs/matematika/autobus/) |
-cestina/slovo-slabika-hlaska/) |
 
 ## Jak testy fungují
 

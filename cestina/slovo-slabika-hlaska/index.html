@@ -136,11 +136,13 @@ tr td:first-child{border-radius:12px 0 0 12px} tr td:last-child{border-radius:0 
 .seq .pool:empty::after{content:"✓";font-size:1rem}
 @media (max-width:600px){.baskets.three{grid-template-columns:1fr}.seq .slot{min-width:64px}.seq .pool{min-width:0;width:100%}}
 /* zvýraznění správné odpovědi po kontrole */
-.row button.right{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important;text-decoration:none!important}
+.row button.right{background:var(--okbg)!important;border:2px dashed var(--ok)!important;color:var(--ok)!important;text-decoration:none!important}
+.row button.right.on{background:var(--ok)!important;border-style:solid!important;color:#fff!important}
 .row button.right::after{content:" ✓"}
 .row button.wrong{background:#fff!important;border-color:var(--bad)!important;color:var(--bad)!important;text-decoration:line-through}
 .chip.bad[data-should]::after{content:" → " attr(data-should);font-size:.8em;font-weight:800;color:var(--bad)}
 .fixr{display:block;width:100%;font-size:.9rem;color:var(--ok);font-weight:800}
+.fixr.miss{color:#b7791f}
 .cb.should{border-color:var(--ok);border-style:dashed;background:var(--okbg)}
 .cb.wrongcb{border-color:var(--bad);text-decoration:line-through}
 .tile.miss{outline:3px solid var(--ok);outline-offset:-3px}
@@ -232,6 +234,10 @@ tr td:first-child{border-radius:12px 0 0 12px} tr td:last-child{border-radius:0 
   <button class="btn main" id="check">✔ Zkontrolovat</button>
 </div>
 
+<div class="overlay" id="ovMiss"><div class="dialog">
+  <p id="missText"></p>
+  <div class="btns"><button class="btn soft" id="missBack">Doplním</button><button class="btn main" id="missGo">Zkontrolovat i tak</button></div>
+</div></div>
 <div class="overlay" id="ov"><div class="dialog">
   <p>Opravdu smazat všechny odpovědi? Test zůstane stejný.</p>
   <div class="btns"><button class="btn soft" id="ovNo">Ne</button><button class="btn main" id="ovYes">Ano, smazat</button></div>
@@ -424,6 +430,19 @@ document.addEventListener('click',e=>{
 
 /* ---------- HODNOCENÍ ---------- */
 function setRow(r,ok){r.classList.toggle('ok',ok);r.classList.toggle('bad',!ok);const m=r.querySelector('.mark');if(m)m.textContent=ok?'✅':'❌'}
+/* ---------- nevyplněné odpovědi ---------- */
+function rowEmpty(r){const k=r.dataset.k;
+  if(k==='yn'||k==='choice')return !r.querySelector('button.on');
+  if(k==='select')return r.querySelector('select').value==='';
+  if(k==='tr')return [...r.querySelectorAll('select')].some(x=>x.value==='');
+  if(k==='checks')return !r.querySelector('input:checked');
+  if(k==='odd')return !r.querySelector('button.x');
+  if(k==='slot'||k==='seq')return [...r.querySelectorAll('.slot')].some(x=>!x.querySelector('.chip'));
+  if(k==='divide')return !r.querySelector('.gap.on');
+  if(k==='vowels')return !r.querySelector('.tile.on');
+  return false}
+function countMissing(){let n=0;document.querySelectorAll('[data-k]').forEach(r=>{if(rowEmpty(r))n++});
+  document.querySelectorAll('.pool .chip[data-kind]').forEach(()=>n++);return n}
 /* ---------- po kontrole: vyznačit správné odpovědi ---------- */
 let firstTotal=null;
 function reveal(){
@@ -433,6 +452,7 @@ function reveal(){
   const addFix=(el,t)=>{const f=document.createElement('span');f.className='fixr';f.textContent='Správně: '+t;el.appendChild(f)};
   document.querySelectorAll('[data-k]').forEach(r=>{
     const k=r.dataset.k,bad=r.classList.contains('bad');
+    if(bad&&rowEmpty(r)){const f=document.createElement('span');f.className='fixr miss';f.textContent='❔ Tady chybí odpověď.';(k==='tr'?r.lastElementChild:r).appendChild(f);const m=r.querySelector('.mark');if(m)m.textContent='❔'}
     if(k==='yn'||k==='choice'){const on=r.querySelector('button.on');r.querySelectorAll('button[data-v]').forEach(b=>{if(b.dataset.v===r.dataset.answer)b.classList.add('right');else if(b===on)b.classList.add('wrong')});return}
     if(!bad)return;
     if(k==='slot')addFix(r,[...r.querySelectorAll('.slot')].map(s=>s.dataset.answer).join(', '));
@@ -470,12 +490,17 @@ function grade(scroll){
   const msg=['','Výborně! Jsi jednička! 🎉','Moc hezké! Jen pár chybiček. 👍','Dobrá práce, ještě trochu procvičit. 💪','Zkus to ještě jednou, zvládneš to! 🙂','Nevadí – projdeme to spolu a zkusíme znovu. 🤗'][g];
   const n=$('#jmeno').value.trim();
   $('#resPts').textContent=`${firstTotal} z 50 bodů`;$('#resStars').textContent=stars;
-  $('#resMsg').innerHTML=`${n?n+', ':''}${msg}<br><small>Známka (orientačně): <b>${g}</b> · Správné odpovědi jsou teď vyznačené <b style="color:var(--ok)">zeleně</b>.${total!==firstTotal?` Po opravě: <b>${total} z 50</b> (hodnotí se první pokus).`:''}</small>`;
+  $('#resMsg').innerHTML=`${n?n+', ':''}${msg}<br><small>Známka (orientačně): <b>${g}</b> · Tvoje správné odpovědi jsou <b style="color:var(--ok)">plně zelené</b>, opravy jsou <b style="color:var(--ok)">zeleně čárkovaně</b>.${total!==firstTotal?` Po opravě: <b>${total} z 50</b> (hodnotí se první pokus).`:''}</small>`;
   $('#result').classList.add('show');
   if(scroll&&$('#result').scrollIntoView)$('#result').scrollIntoView({behavior:'smooth',block:'center'});
 }
 const newSeed=()=>1000+Math.floor(Math.random()*9000);
-$('#check').onclick=()=>grade(true);
+const tvarOdp=n=>n===1?'1 odpověď':n<5?`${n} odpovědi`:`${n} odpovědí`;
+$('#check').onclick=()=>{const n=countMissing();
+  if(firstTotal===null&&n>0){$('#missText').textContent=`Ještě ti chybí ${tvarOdp(n)}. Chceš je doplnit, nebo test zkontrolovat i tak?`;$('#ovMiss').classList.add('show');return}
+  grade(true)};
+$('#missBack').onclick=()=>$('#ovMiss').classList.remove('show');
+$('#missGo').onclick=()=>{$('#ovMiss').classList.remove('show');grade(true)};
 $('#newTest').onclick=()=>{build(newSeed());window.scrollTo({top:0,behavior:'smooth'})};
 $('#reset').onclick=()=>$('#ov').classList.add('show');
 $('#ovNo').onclick=()=>$('#ov').classList.remove('show');

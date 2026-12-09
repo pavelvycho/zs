@@ -21,7 +21,7 @@ const TEST=[
   gen:()=>({type:"choice",rows:pick(PRIBUZNI,10).map(([q,a])=>choice(q,a,ZENY.includes(a)?ZENY:MUZI))})},
 
  {title:"Co kdo potřebuje k práci?",hint:"Vyber, co dané povolání potřebuje.",
-  explain:`<p>Každé povolání má své nástroje: kuchař vaří <b>vařečkou</b>, lékař poslouchá srdce <b>fonendoskopem</b>, zedník roztírá maltu <b>zednickou lžící</b>, truhlář hobluje dřevo <b>hoblíkem</b>.</p>`,
+  explain:`<p>Představ si, jak daný člověk pracuje a co přitom drží v ruce.</p>`,
   gen:()=>({type:"choice",rows:pick(NASTROJ,10).map(([p,a])=>choice(`Co potřebuje <b>${p}</b>?`,a,NASTROJ.map(x=>x[1])))})},
 
  {title:"Kdo to dělá?",hint:"Vyber povolání.",
@@ -29,7 +29,7 @@ const TEST=[
   gen:()=>({type:"choice",rows:pick(CINNOST,10).map(([q,a])=>choice(q,a,CINNOST.map(x=>x[1])))})},
 
  {title:"Do kterého kontejneru?",hint:"Odpad třídíme. Přetáhni věci do správného kontejneru.",
-  explain:`<ul><li><b>Modrý</b> kontejner – papír (noviny, sešity, krabice)</li><li><b>Žlutý</b> kontejner – plasty (PET lahve, kelímky, igelit)</li><li><b>Zelený</b> kontejner – sklo (sklenice, skleněné lahve)</li></ul><p>Tříděním odpadu chráníme přírodu – z papíru, plastu i skla se vyrábějí nové věci.</p>`,
+  explain:`<ul><li><b>Modrý</b> kontejner – papír</li><li><b>Žlutý</b> kontejner – plast</li><li><b>Zelený</b> kontejner – sklo</li></ul><p>Podívej se, z čeho je věc vyrobená. Tříděním chráníme přírodu – z odpadu se vyrábějí nové věci.</p>`,
   gen:()=>({type:"baskets",baskets:[["modry","🟦 Modrý – papír"],["zluty","🟨 Žlutý – plast"],["zeleny","🟩 Zelený – sklo"]],items:items(KONTEJNER,4)})},
 
  {title:"ANO, nebo NE?",hint:"Klikni na správnou odpověď.",

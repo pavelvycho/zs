@@ -8,25 +8,23 @@ const UZITEK=[["kráva","dává mléko"],["slepice","snáší vejce"],["ovce","d
 
 const TEST=[
  {title:"Listnaté, nebo jehličnaté?",hint:"Přetáhni stromy do správného košíku.",
-  explain:`<p><b>Listnaté stromy</b> mají listy a na podzim je shazují. <b>Jehličnaté stromy</b> mají jehlice a většinou jsou zelené celý rok. Výjimka: <b>modřín</b> je jehličnan, ale jehlice na zimu shazuje. <b>Tis</b> je jehličnan, který nemá šišky, ale červené plody (jsou jedovaté!).</p>`,
+  explain:`<p><b>Listnaté stromy</b> mají listy a na podzim je shazují. <b>Jehličnaté stromy</b> mají jehlice a většinou jsou zelené celý rok. Pozor: jeden náš jehličnan jehlice na zimu shazuje a jiný nemá šišky.</p>`,
   gen:()=>({type:"baskets",baskets:[["listnate","🍁 Listnaté"],["jehlicnate","🌲 Jehličnaté"]],items:items(STROMY,5)})},
 
  {title:"Strom a jeho plod",hint:"Vyber, jaký plod strom má.",
-  explain:`<p>Dub má <b>žaludy</b>, buk <b>bukvice</b>, jírovec (lidově kaštan) <b>kaštany</b>, javor plody s křidélky, které létají jako <b>vrtulky</b>, smrk <b>šišky</b>, líska <b>lískové oříšky</b> a jeřáb červené <b>jeřabiny</b>.</p>`,
+  explain:`<p>Plody stromů obsahují semena, ze kterých může vyrůst nový strom. Každý strom má svůj typický plod – vzpomeň si, co sbíráš na podzim v lese nebo v parku.</p>`,
   gen:()=>({type:"choice",rows:pick(PLOD,6).map(([s,a])=>choice(`Jaký plod má <b>${s}</b>?`,a,PLOD.map(x=>x[1])))})},
 
  {title:"Zvířecí mláďata",hint:"Vyber, jak se jmenuje mládě.",
-  explain:`<table><tr><td>kráva – tele</td><td>kůň – hříbě</td><td>prase – sele</td></tr><tr><td>ovce – jehně</td><td>koza – kůzle</td><td>slepice – kuře</td></tr>
-  <tr><td>kachna – káčátko</td><td>husa – house</td><td>králík – králíče</td></tr></table>`,
+  explain:`<p>Mláďata hospodářských a domácích zvířat mají vlastní jména. Vzpomeň si, jak se jim říká na statku nebo v pohádkách.</p>`,
   gen:()=>({type:"choice",rows:pick(MLADE,8).map(([z,a])=>choice(`Mládě zvířete <b>${z}</b> je…`,a,MLADE.map(x=>x[1])))})},
 
  {title:"Samička a sameček",hint:"Vyber, jak se jmenuje sameček.",
-  explain:`<table><tr><td>kráva – býk</td><td>slepice – kohout</td><td>kachna – kačer</td></tr><tr><td>husa – houser</td><td>ovce – beran</td><td>koza – kozel</td></tr>
-  <tr><td>klisna – hřebec</td><td>kočka – kocour</td><td>fena – pes</td></tr></table>`,
+  explain:`<p>Sameček a samička se u mnoha zvířat jmenují úplně jinak. Vzpomeň si na statek nebo na pohádky.</p>`,
   gen:()=>({type:"choice",rows:pick(SAMEC,8).map(([z,a])=>choice(`Samička je <b>${z}</b>. Sameček je…`,a,SAMEC.map(x=>x[1])))})},
 
  {title:"Co nám zvířata dávají?",hint:"Vyber, k čemu nám zvíře slouží.",
-  explain:`<p>Hospodářská zvířata chováme pro užitek: kráva dává <b>mléko</b>, slepice <b>vejce</b>, ovce <b>vlnu</b>, včely <b>med</b>, husy <b>peří</b>. Pes nás <b>hlídá</b> a je to kamarád.</p>`,
+  explain:`<p>Hospodářská zvířata chováme pro užitek – dávají nám potraviny nebo materiál na oblečení. Některá zvířata nám pomáhají nebo nás hlídají.</p>`,
   gen:()=>({type:"choice",rows:pick(UZITEK,6).map(([z,a])=>choice(`K čemu nám je <b>${z}</b>?`,a,UZITEK.map(x=>x[1])))})},
 
  {title:"ANO, nebo NE?",hint:"Klikni na správnou odpověď.",

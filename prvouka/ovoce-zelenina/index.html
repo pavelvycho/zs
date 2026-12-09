@@ -214,29 +214,20 @@ const KDE_NAZEV={strom:"na stromě",ker:"na keři",bylina:"na nízké bylině"};
 
 const TEST=[
  {title:"Druhy ovoce",hint:"Přetáhni každé ovoce do košíku podle toho, jaký je to plod.",
-  explain:`<table><tr><th>Malvice</th><td>uvnitř je <b>jádřinec</b> s jadérky – jablko, hruška</td></tr>
-  <tr><th>Peckovice</th><td>uvnitř je jedna tvrdá <b>pecka</b> – třešeň, višeň, švestka, meruňka, broskev</td></tr>
-  <tr><th>Bobule</th><td>dužnaté, uvnitř <b>hodně drobných semínek</b> – rybíz, angrešt, borůvka, hroznové víno, brusinka</td></tr>
-  <tr><th>Souplodí</th><td>plod <b>složený z mnoha malých plodů</b> – malina, ostružina, jahoda (semínka má jahoda na povrchu)</td></tr>
-  <tr><th>Skořápkové plody</th><td>jádro schované v <b>tvrdé skořápce</b> – vlašský ořech, lískový oříšek</td></tr></table>`,
+  explain:`<p>Představ si, že ovoce rozkrojíš. Co je uvnitř?</p><ul><li><b>Malvice</b> – uprostřed jádřinec s několika jadérky.</li><li><b>Peckovice</b> – uvnitř jedna velká tvrdá pecka.</li><li><b>Bobule</b> – dužnatý plod, v dužině hodně drobných semínek.</li><li><b>Souplodí</b> – plod složený z mnoha malých kuliček nebo plodů.</li><li><b>Skořápkové plody</b> – jádro schované v tvrdé skořápce.</li></ul>`,
   gen:()=>({type:"baskets",baskets:[["malvice","🍎 Malvice<small>uvnitř jádřinec</small>"],["peckovice","🍒 Peckovice<small>uvnitř pecka</small>"],["bobule","🍇 Bobule<small>hodně drobných semínek</small>"],["souplodi","🍓 Souplodí<small>složené z malých plodů</small>"],["skorapkove","🌰 Skořápkové plody<small>tvrdá skořápka</small>"]],items:items(PLODY,2)})},
 
  {title:"Co je uvnitř?",hint:"Vyber, co najdeš uvnitř ovoce.",
-  explain:`<p>Rozkroj si ovoce v duchu: <b>jablko</b> má uprostřed jádřinec, <b>švestka</b> jednu pecku, <b>rybíz</b> nebo <b>hroznové víno</b> hodně malých semínek.</p>`,
+  explain:`<p>Představ si ovoce rozkrojené napůl. <b>Jádřinec</b> je uprostřed a má několik jadérek. <b>Pecka</b> je jedna, velká a tvrdá. <b>Drobná semínka</b> jsou rozptýlená v celé dužině.</p>`,
   gen:()=>{const all=["malvice","peckovice","bobule"].flatMap(k=>PLODY[k].map(f=>[f,k]));
     return {type:"choice",rows:pick(all,6).map(([f,k])=>choice(`Uvnitř ovoce <b>${f}</b> je…`,UVNITR[k],Object.values(UVNITR)))}}},
 
  {title:"Druhy zeleniny",hint:"Přetáhni zeleninu do košíku podle toho, kterou část rostliny jíme.",
-  explain:`<table><tr><th>Kořenová</th><td>jíme <b>kořen</b> – mrkev, petržel, celer, ředkvička</td></tr>
-  <tr><th>Cibulová</th><td>jíme <b>cibuli</b> – cibule, česnek, pórek</td></tr>
-  <tr><th>Listová</th><td>jíme <b>listy</b> – hlávkový salát, špenát</td></tr>
-  <tr><th>Plodová</th><td>jíme <b>plody</b> – rajče, okurka, paprika, dýně</td></tr>
-  <tr><th>Košťálová</th><td>jíme <b>hlávku, růžice nebo bulvu</b> – zelí, kapusta, květák, brokolice, kedluben</td></tr>
-  <tr><th>Luštěniny</th><td>jíme <b>semena z lusků</b> – hrách, fazole, čočka</td></tr></table>`,
+  explain:`<p>Rozhoduje, <b>kterou část rostliny jíme</b>:</p><ul><li><b>Kořenová</b> – kořen, který roste pod zemí.</li><li><b>Cibulová</b> – cibuli složenou z vrstev.</li><li><b>Listová</b> – listy.</li><li><b>Plodová</b> – plody, které rostou nad zemí.</li><li><b>Košťálová</b> – hlávku, růžice nebo ztlustlý stonek (bulvu).</li><li><b>Luštěniny</b> – semena, která rostou v luscích.</li></ul>`,
   gen:()=>({type:"baskets",baskets:[["korenova","🥕 Kořenová<small>jíme kořen</small>"],["cibulova","🧅 Cibulová<small>jíme cibuli</small>"],["listova","🥬 Listová<small>jíme listy</small>"],["plodova","🍅 Plodová<small>jíme plody</small>"],["kostalova","🥦 Košťálová<small>hlávka, růžice, bulva</small>"],["lusteniny","🫘 Luštěniny<small>semena z lusků</small>"]],items:items(ZELENINA,2)})},
 
  {title:"Kde roste?",hint:"Vyber, kde ovoce roste.",
-  explain:`<p>Na <b>stromech</b> rostou jablka, hrušky, třešně, švestky, meruňky i vlašské ořechy. Na <b>keřích</b> rybíz, angrešt, maliny, ostružiny, lískové oříšky (na lísce) a borůvky (na nízkém keříku). <b>Jahody</b> rostou na nízké bylině při zemi.</p>`,
+  explain:`<p><b>Strom</b> je vysoký a má jeden silný kmen. <b>Keř</b> je nižší a od země se větví do více stonků. <b>Bylina</b> je nízká rostlina s měkkým zeleným stonkem.</p>`,
   gen:()=>{const all=Object.entries(KDE).flatMap(([k,a])=>a.map(f=>[f,k]));
     const rows=[["jahoda","bylina"],...pick(all.filter(x=>x[0]!=="jahoda"),7)];
     return {type:"choice",rows:shuffle(rows).map(([f,k])=>({q:`<b>${f}</b> roste…`,a:KDE_NAZEV[k],opts:Object.values(KDE_NAZEV)}))}}},

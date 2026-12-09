@@ -14,21 +14,19 @@ const UKRYT=[["ježek","v hromadě listí",[]],["netopýr","v jeskyni nebo na p�
 
 const TEST=[
  {title:"Jak zvířata přečkají zimu?",hint:"Přetáhni zvířata do správného košíku.",
-  explain:`<ul><li><b>Zimní spánek</b> – zvíře spí celou zimu, srdce mu bije pomalu, žije z tuku, který si nastřádalo: ježek, netopýr, plch, sysel, svišť.</li>
-  <li><b>Zimní strnulost</b> – studenokrevní živočichové (žáby, plazi) ztuhnou a nehýbou se, dokud se neoteplí.</li>
-  <li><b>Aktivní celou zimu</b> – zvířata hledají potravu i v zimě: zajíc, srna, liška, jelen. <b>Veverka</b> zimním spánkem nespí – v mrazech se schová v hnízdě a jí ze zásob.</li></ul>`,
+  explain:`<ul><li><b>Zimní spánek</b> – zvíře spí celou zimu, srdce mu bije pomalu a žije z tuku, který si nastřádalo.</li><li><b>Zimní strnulost</b> – studenokrevní živočichové (obojživelníci a plazi) ztuhnou a nehýbou se, dokud se neoteplí.</li><li><b>Aktivní celou zimu</b> – zvířata mají hustší srst a hledají potravu i ve sněhu. Některá si na podzim dělají zásoby.</li></ul>`,
   gen:()=>({type:"baskets",baskets:[["spanek","😴 Zimní spánek"],["strnulost","🧊 Zimní strnulost"],["aktivni","🐾 Aktivní celou zimu"]],items:items(ZIMA,4)})},
 
  {title:"Ptáci stálí a tažní",hint:"Kteří ptáci u nás zůstávají přes zimu a kteří odlétají?",
-  explain:`<p><b>Stálí ptáci</b> zůstávají u nás celý rok – v zimě jim můžeme pomoct krmítkem. <b>Tažní ptáci</b> na podzim odlétají do teplých krajin (do Afriky), protože u nás by v zimě nenašli hmyz, a na jaře se vracejí.</p>`,
+  explain:`<p><b>Stálí ptáci</b> zůstávají u nás celý rok a v zimě jim pomáhá krmítko. <b>Tažní ptáci</b> se živí hlavně létajícím hmyzem. V zimě hmyz není, a proto na podzim odlétají do teplých krajin a na jaře se vracejí.</p>`,
   gen:()=>({type:"baskets",baskets:[["stali","🏠 Stálí – zůstávají"],["tazni","✈️ Tažní – odlétají"]],items:items(PTACI,5)})},
 
  {title:"Čím se zvířata v zimě živí?",hint:"Vyber, co zvíře v zimě jí.",
-  explain:`<p>Veverka si na podzim schovává <b>zásoby</b> ořechů. Liška loví <b>myši</b> i pod sněhem. Srnky a jeleny přikrmují myslivci <b>senem v krmelci</b>. Ptákům dáváme do krmítka <b>semínka</b> a lojové koule – nikdy ne pečivo ani slané jídlo. Kdo spí zimním spánkem, ten nejí.</p>`,
+  explain:`<p>Kdo spí zimním spánkem, ten v zimě nejí. Někdo jí ze zásob, které si schoval na podzim. Býložravce přikrmují myslivci. Šelmy loví i pod sněhem.</p>`,
   gen:()=>({type:"choice",rows:pick(POTRAVA,8).map(([z,a,ex])=>choice(`Co jí v zimě <b>${z}</b>?`,a,POTRAVA.map(x=>x[1]).filter(x=>!ex.includes(x))))})},
 
  {title:"Kde zvíře přezimuje?",hint:"Vyber, kde se zvíře na zimu schová.",
-  explain:`<p>Ježek si udělá pelíšek <b>v hromadě listí</b>, netopýři visí <b>v jeskyních nebo na půdách</b>, žáby se zahrabou <b>do bahna</b>, jezevec a sysel spí <b>v noře</b>, plch <b>v dutině stromu</b> a ještěrky se schovají <b>pod kameny</b>.</p>`,
+  explain:`<p>Zvířata hledají místo, kde nemrzne a kde je nikdo neruší: pod zemí, pod vodou, v listí, v dutinách, pod kameny nebo v jeskyních a na půdách.</p>`,
   gen:()=>({type:"choice",rows:pick(UKRYT,8).map(([z,a,ex])=>choice(`Kde přezimuje <b>${z}</b>?`,a,UKRYT.map(x=>x[1]).filter(x=>!ex.includes(x))))})},
 
  {title:"ANO, nebo NE?",hint:"Klikni na správnou odpověď.",

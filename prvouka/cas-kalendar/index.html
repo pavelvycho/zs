@@ -204,7 +204,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1);
 
 const TEST=[
  {title:"Seřaď za sebou",hint:"Přetáhni měsíce nebo dny do okének ve správném pořadí.",
-  explain:`<p><b>Měsíce:</b> leden, únor, březen, duben, květen, červen, červenec, srpen, září, říjen, listopad, prosinec.<br><b>Dny:</b> pondělí, úterý, středa, čtvrtek, pátek, sobota, neděle.</p>`,
+  explain:`<p>Rok začíná <b>lednem</b> a končí <b>prosincem</b>. Týden začíná <b>pondělím</b> a končí <b>nedělí</b>. Zkus si měsíce nebo dny potichu říct od začátku.</p>`,
   gen:()=>{const rows=[];const used=new Set();
     // bez přechodu přes konec roku / týdne (prosinec → leden, neděle → pondělí), aby pořadí bylo jednoznačné
     while(rows.length<4){const s=Math.floor(rnd()*9);if(used.has(s))continue;used.add(s);rows.push({label:"Měsíce:",items:[0,1,2,3].map(i=>MESICE[s+i])})}
@@ -212,11 +212,11 @@ const TEST=[
     return {type:"order",rows}}},
 
  {title:"Měsíce a roční období",hint:"Do kterého ročního období měsíc patří?",
-  explain:`<p>Jaro začíná v <b>březnu</b>, léto v <b>červnu</b>, podzim v <b>září</b> a zima v <b>prosinci</b> (vždy kolem 21. dne v měsíci). Měsíce, kdy se roční období střídají, tady proto nejsou.</p>`,
+  explain:`<p>Každé roční období trvá asi tři měsíce a začíná kolem 21. dne v měsíci. Měsíce, ve kterých se období střídají, tu proto nejsou.</p>`,
   gen:()=>({type:"baskets",baskets:[["jaro","🌷 Jaro"],["leto","☀️ Léto"],["podzim","🍂 Podzim"],["zima","❄️ Zima"]],items:items(OBDOBI_MES,2)})},
 
  {title:"Kalendář",hint:"Vyber správnou odpověď.",
-  explain:`<p>Rok má <b>12 měsíců</b>, týden <b>7 dní</b>. Sobota a neděle jsou <b>víkend</b>. Kalendářní rok začíná <b>1. ledna</b>, školní rok <b>1. září</b>.</p>`,
+  explain:`<p>Pomůže ti kalendář – podívej se, jak jdou měsíce a dny po sobě. Víkend jsou dny, kdy se nechodí do školy ani do práce.</p>`,
   gen:()=>{const rows=[];
     pick(ZACATEK,2).forEach(([o,m])=>rows.push(choice(`Ve kterém měsíci začíná ${o}?`,m,ZACATEK.map(x=>x[1]))));
     const mi=Math.floor(rnd()*11);rows.push(choice(`Který měsíc je po měsíci <b>${MESICE[mi]}</b>?`,MESICE[mi+1],MESICE.filter(x=>x!==MESICE[mi])));
@@ -228,7 +228,7 @@ const TEST=[
     return {type:"choice",rows:shuffle(rows)}}},
 
  {title:"Včera, dnes, zítra",hint:"Vyber správný den.",
-  explain:`<p><b>Včera</b> byl den před dneškem, <b>zítra</b> bude den po dnešku. Když je dnes středa, včera bylo úterý a zítra bude čtvrtek.</p>`,
+  explain:`<p><b>Včera</b> je den před dneškem, <b>zítra</b> den po dnešku. Vezmi den, který je dnes, a posuň se o jeden zpátky nebo dopředu.</p>`,
   gen:()=>{const rows=[];const used=new Set();
     while(rows.length<8){const d=Math.floor(rnd()*7),z=rnd()<.5;const key=d+'-'+z;if(used.has(key))continue;used.add(key);
       const a=z?DNY[(d+1)%7]:DNY[(d+6)%7];
@@ -236,7 +236,7 @@ const TEST=[
     return {type:"choice",rows}}},
 
  {title:"Minulost, přítomnost, budoucnost",hint:"Kdy se to děje? Už se to stalo, děje se to teď, nebo se to teprve stane?",
-  explain:`<p><b>Minulost</b> – už se to stalo (včera, loni, ráno). <b>Přítomnost</b> – děje se to právě teď. <b>Budoucnost</b> – teprve se to stane (zítra, příští týden, až vyrostu).</p>`,
+  explain:`<p><b>Minulost</b> – už se to stalo. <b>Přítomnost</b> – děje se to právě teď. <b>Budoucnost</b> – teprve se to stane. Hledej ve větě slovo, které říká, <b>kdy</b> se to děje.</p>`,
   gen:()=>({type:"choice",rows:pick(CAS_VETY,8).map(([v,a])=>({q:v,a,opts:["minulost","přítomnost","budoucnost"]}))})},
 
  {title:"ANO, nebo NE?",hint:"Klikni na správnou odpověď.",

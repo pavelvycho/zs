@@ -204,19 +204,19 @@ const TELO={hlava:["čelo","brada","tvář","obočí","ucho"],ruka:["loket","dla
 
 const TEST=[
  {title:"Smysly",hint:"Vyber správnou odpověď.",
-  explain:`<table><tr><th>Zrak</th><td>oči</td></tr><tr><th>Sluch</th><td>uši</td></tr><tr><th>Čich</th><td>nos</td></tr><tr><th>Chuť</th><td>jazyk</td></tr><tr><th>Hmat</th><td>kůže (hlavně konečky prstů)</td></tr></table>`,
+  explain:`<p>Máme pět smyslů: <b>zrak, sluch, čich, chuť a hmat</b>. Ke každému patří jiná část těla.</p>`,
   gen:()=>({type:"choice",rows:shuffle([...pick(SMYSLY,4).map(([q,a])=>choice(q,a,SMYSLY.map(x=>x[1]))),...pick(SMYSL_NAZEV,4).map(([q,a])=>choice(q,a,SMYSL_NAZEV.map(x=>x[1])))])})},
 
  {title:"Zdravé, nebo nezdravé?",hint:"Co můžeme jíst často a co jen občas?",
-  explain:`<p><b>Zdravé</b> jídlo nám dává sílu a energii: ovoce, zelenina, celozrnné pečivo, mléčné výrobky, ryby. Nejlepší pití je <b>voda</b>. <b>Sladkosti, chipsy a slazené limonády</b> nejsou zakázané, ale měli bychom je jíst jen občas.</p>`,
+  explain:`<p><b>Zdravé</b> jídlo nám dává sílu a nemá v sobě moc cukru, soli ani tuku. <b>Nezdravé</b> jídlo je hodně sladké, slané nebo smažené – není zakázané, ale dáme si ho jen občas.</p>`,
   gen:()=>({type:"baskets",baskets:[["zdrave","🥦 Zdravé – můžu často"],["nezdrave","🍬 Nezdravé – jen občas"]],items:items(JIDLO,5)})},
 
  {title:"Hygiena a zdraví",hint:"Vyber správnou odpověď.",
-  explain:`<p>Zuby čistíme <b>ráno a večer</b>, ruce myjeme <b>před jídlem, po záchodě a po hraní venku</b>. Pijeme hlavně <b>vodu</b>, jíme asi <b>5krát denně</b> a školák by měl spát kolem <b>10 hodin</b>. Když jsme nemocní, zůstaneme doma, ať nenakazíme ostatní.</p>`,
+  explain:`<p>O zdraví se staráme čistotou, pravidelným jídlem a pitím, dostatkem spánku a odpočinkem, když jsme nemocní.</p>`,
   gen:()=>({type:"choice",rows:pick(HYGIENA,8).map(([q,a,w])=>({q,a,opts:shuffle([a,...w])}))})},
 
  {title:"Části těla",hint:"Kam patří? Přetáhni části těla k hlavě, ruce nebo noze.",
-  explain:`<p><b>Hlava:</b> čelo, oči, obočí, uši, nos, tváře, brada. <b>Ruka:</b> rameno, loket, předloktí, zápěstí, dlaň, prsty (palec). <b>Noha:</b> stehno, koleno, lýtko, kotník, chodidlo, pata.</p>`,
+  explain:`<p>Ukaž si tu část těla na sobě – je na hlavě, na ruce, nebo na noze?</p>`,
   gen:()=>({type:"baskets",baskets:[["hlava","🙂 Hlava"],["ruka","✋ Ruka"],["noha","🦶 Noha"]],items:items(TELO,4)})},
 
  {title:"ANO, nebo NE?",hint:"Klikni na správnou odpověď.",

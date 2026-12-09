@@ -33,28 +33,27 @@ const rowsOf=L=>L.map(([q,a,w])=>({q,a,opts:shuffle([a,...w])}));
 
 const TEST=[
  {title:"Tísňová čísla",hint:"Komu zavoláš?",
-  explain:`<table><tr><th>150</th><td>hasiči – požár, voda, nehoda</td></tr><tr><th>155</th><td>záchranka – zranění, bezvědomí, nemoc</td></tr><tr><th>158</th><td>policie – krádež, vloupání, nebezpečný člověk</td></tr><tr><th>112</th><td>tísňová linka – funguje v celé Evropě, zavolá hasiče, záchranku i policii</td></tr></table>
-  <p>Číslo 112 funguje i u nás, ale v úloze vybírej konkrétní složku (hasiče, záchranku, policii). 112 vyber, když jsi v cizině.</p><p>Do telefonu řeknu: <b>kdo volám, co se stalo a kde jsem</b>. Nezavěšuju první.</p>`,
+  explain:`<p><b>Hasiči</b> pomáhají při požáru, když teče voda a při nehodách. <b>Záchranná služba</b> pomáhá zraněným a nemocným. <b>Policie</b> chrání před zloději a nebezpečnými lidmi. <b>Evropské tísňové číslo</b> funguje všude, v úloze ho vyber, když jsi v cizině.</p><p>Do telefonu řekni: <b>kdo volá, co se stalo a kde jsi</b>. Nezavěšuj první.</p>`,
   gen:()=>({type:"choice",rows:pick(TISNOVE,8).map(([q,a])=>({q,a,opts:a.startsWith("112")?TIS_OPTS:TIS_OPTS.slice(0,3)}))})},
 
  {title:"Chodec na silnici",hint:"Vyber správnou odpověď.",
-  explain:`<p>Silnici přecházím <b>na přechodu</b>, na zelenou. Rozhlédnu se <b>vlevo, vpravo a znovu vlevo</b>. Kde není chodník, jdu <b>vlevo proti autům</b>. Večer nosím <b>reflexní prvky</b>, na kole <b>přilbu</b>, v autě jsem <b>připoutaný</b>.</p>`,
+  explain:`<p>Na silnici dbáme na to, aby nás řidiči <b>viděli</b> a abychom jim <b>nevstoupili do cesty</b>. Když si nejsi jistý, zastav se a počkej nebo zavolej dospělého.</p>`,
   gen:()=>({type:"choice",rows:rowsOf(pick(CHODEC,8))})},
 
  {title:"Cizí lidé",hint:"Co uděláš?",
-  explain:`<p>S cizími lidmi nikam nechodím, nic si od nich neberu, neotevírám jim a na internetu jim neposílám fotky ani adresu. Když se mi něco nelíbí, <b>řeknu to rodičům nebo paní učitelce</b>.</p>`,
+  explain:`<p>Cizím lidem nevěříme, i když jsou milí. Když se něco děje nebo je nám něco nepříjemné, řekneme to rodičům nebo paní učitelce.</p>`,
   gen:()=>({type:"choice",rows:rowsOf(shuffle(CIZI))})},
 
  {title:"Bezpečně v přírodě",hint:"Co uděláš?",
-  explain:`<p>Za bouřky se neschovávám pod osamělý strom. Koupu se jen s dospělým. Na zamrzlý rybník nevstupuju. Neznámé houby a bobule nejím. Na podivné věci (stříkačky, balíčky) nesahám a řeknu to dospělému.</p>`,
+  explain:`<p>V přírodě myslíme na to, co nám může ublížit: blesk, hluboká voda, tenký led, neznámé rostliny a věci, které nepoznáme. Když nevíš, zeptej se dospělého.</p>`,
   gen:()=>({type:"choice",rows:rowsOf(pick(PRIRODA,6))})},
 
  {title:"Kde si můžu hrát?",hint:"Přetáhni místa do správného košíku.",
-  explain:`<p>Hrajeme si na místech k tomu určených – na hřišti, na zahradě, v parku. Silnice, parkoviště, staveniště, koleje a zamrzlý rybník jsou nebezpečné.</p>`,
+  explain:`<p>Hrajeme si jen na místech, která jsou k tomu určená a kde nejezdí auta, vlaky ani stroje.</p>`,
   gen:()=>({type:"baskets",baskets:[["bezpecne","✅ Tady si hrát můžu"],["nebezpecne","⛔ Tady je to nebezpečné"]],items:items(MISTA,5)})},
 
  {title:"Pomoc druhým",hint:"Jak se zachováš?",
-  explain:`<p>Lidem s handicapem pomůžeme, ale nejdřív se <b>zeptáme</b>, jestli pomoc chtějí. Vodicího psa nehladíme – pracuje.</p>`,
+  explain:`<p>Lidem s handicapem pomůžeme, ale nejdřív se <b>zeptáme</b>, jestli pomoc chtějí.</p>`,
   gen:()=>({type:"choice",rows:rowsOf(shuffle(POMOC))})},
 
  {title:"ANO, nebo NE?",hint:"Klikni na správnou odpověď.",

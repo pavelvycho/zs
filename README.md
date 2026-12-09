@@ -14,6 +14,13 @@ Interaktivní cvičení pro žáky základní školy. Běží přímo v prohlí�
 | Matematika (Hejný) | Součtové trojúhelníky | 1.–3. třída | [matematika/soucetove-trojuhelniky](https://pavelvycho.github.io/zs/matematika/soucetove-trojuhelniky/) |
 | Matematika (Hejný) | Hadi | 1.–3. třída | [matematika/hadi](https://pavelvycho.github.io/zs/matematika/hadi/) |
 | Matematika (Hejný) | Autobus | 1.–3. třída | [matematika/autobus](https://pavelvycho.github.io/zs/matematika/autobus/) |
+| Prvouka | Ovoce a zelenina | 2. třída | [prvouka/ovoce-zelenina](https://pavelvycho.github.io/zs/prvouka/ovoce-zelenina/) |
+| Prvouka | Zvířata v zimě | 2. třída | [prvouka/zvirata-v-zime](https://pavelvycho.github.io/zs/prvouka/zvirata-v-zime/) |
+| Prvouka | Čas a kalendář | 2. třída | [prvouka/cas-kalendar](https://pavelvycho.github.io/zs/prvouka/cas-kalendar/) |
+| Prvouka | Rodina a povolání | 2. třída | [prvouka/rodina-povolani](https://pavelvycho.github.io/zs/prvouka/rodina-povolani/) |
+| Prvouka | Stromy a domácí zvířata | 2. třída | [prvouka/stromy-zvirata](https://pavelvycho.github.io/zs/prvouka/stromy-zvirata/) |
+| Prvouka | Zdraví a tělo | 2. třída | [prvouka/zdravi-telo](https://pavelvycho.github.io/zs/prvouka/zdravi-telo/) |
+| Prvouka | Bezpečně | 2. třída | [prvouka/bezpecne](https://pavelvycho.github.io/zs/prvouka/bezpecne/) |
 
 ## Jak testy fungují
 
@@ -50,6 +57,13 @@ Slova jsou v souboru `cestina/slovo-slabika-hlaska/index.html` v bloku **DATABÁ
 | `SAMO` | slova pro hledání samohlásek |
 | `DOPLN` | `["slovo s _", krátká, dlouhá, správná]` |
 
+## Testy z prvouky
+
+- Obsah podle ŠVP ZŠ J. A. Komenského Přerov-Předmostí pro 2. ročník.
+- Každá úloha má rozklikávací **💡 Vysvětlivku** s učivem.
+- Testy fungují stejně jako testy z češtiny (50 bodů, 🎲 Nový test, číslo testu v adrese).
+- Obsah (databáze slov a otázek) je v `src/prvouka/<téma>.js`. U otázek s nabídkou se hlídá, aby žádná špatná možnost nemohla být také pravdivá.
+
 ## Trenažéry Hejného matematiky
 
 - Úlohy se generují nekonečně – **✔ Zkontrolovat**, pak **➜ Další úloha**.
@@ -67,7 +81,8 @@ index.html                 přehled všech cvičení
 cestina/vyznam-slov/       test Význam slov
 cestina/slovo-slabika-hlaska/  test Slovo, slabika, hláska
 matematika/<prostředí>/    trenažéry Hejného matematiky (sestavené)
-src/                       zdroje trenažérů a skript build.py
+prvouka/<téma>/            testy z prvouky (sestavené)
+src/                       zdroje (šablony, obsah testů) a skript build.py
 ```
 
 Nové cvičení: vytvořit složku `předmět/název/` s vlastním `index.html` a přidat odkaz na kartu v hlavním `index.html`.

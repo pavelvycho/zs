@@ -2,8 +2,8 @@
 """Sestaví trenažéry Hejného matematiky do samostatných stránek.
 
 Spuštění (ze složky repozitáře):  python3 src/build.py
-Každá stránka vznikne ze šablony src/matematika/_sablona.html
-+ generátoru <prostredi>.js + stylu <prostredi>.css.
+Matematika: šablona src/matematika/_sablona.html + generátor <prostredi>.js + styl <prostredi>.css.
+Prvouka: šablona src/prvouka/_sablona.html + společný styl src/spolecne.css + obsah testu <tema>.js.
 """
 from pathlib import Path
 
@@ -42,6 +42,37 @@ PROSTREDI = {
     ),
 }
 
+PRVOUKA = {
+    "ovoce-zelenina": dict(TITLE="Ovoce a zelenina", EMOJI="🍎", COLOR="#e5484d",
+        INTRO="Malvice, peckovice, bobule… a jakou část zeleniny jíme?"),
+    "zvirata-v-zime": dict(TITLE="Zvířata v zimě", EMOJI="❄️", COLOR="#2d9cdb",
+        INTRO="Kdo spí, kdo odlétá a kdo hledá potravu i ve sněhu?"),
+    "cas-kalendar": dict(TITLE="Čas a kalendář", EMOJI="📅", COLOR="#9b51e0",
+        INTRO="Měsíce, dny v týdnu, roční období, včera, dnes a zítra."),
+    "rodina-povolani": dict(TITLE="Rodina a povolání", EMOJI="👨‍👩‍👧", COLOR="#f2994a",
+        INTRO="Kdo je kdo v rodině, kdo co dělá a jak třídíme odpad."),
+    "stromy-zvirata": dict(TITLE="Stromy a domácí zvířata", EMOJI="🌳", COLOR="#21a366",
+        INTRO="Listnaté a jehličnaté stromy, jejich plody, mláďata a užitek zvířat."),
+    "zdravi-telo": dict(TITLE="Zdraví a tělo", EMOJI="🍏", COLOR="#27ae60",
+        INTRO="Smysly, části těla, zdravé jídlo a hygiena."),
+    "bezpecne": dict(TITLE="Bezpečně", EMOJI="🚸", COLOR="#eb5757",
+        INTRO="Tísňová čísla, chodec na silnici, cizí lidé a bezpečí v přírodě."),
+}
+
+def build_prvouka():
+    src = ROOT / "src" / "prvouka"
+    tpl = (src / "_sablona.html").read_text(encoding="utf-8")
+    base_css = (ROOT / "src" / "spolecne.css").read_text(encoding="utf-8")
+    for slug, meta in PRVOUKA.items():
+        html = tpl.replace("{{BASE_CSS}}", base_css)
+        for key, val in meta.items():
+            html = html.replace("{{%s}}" % key, val)
+        html = html.replace("{{TEST_JS}}", (src / f"{slug}.js").read_text(encoding="utf-8"))
+        out = ROOT / "prvouka" / slug / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(html, encoding="utf-8")
+        print("✓", out.relative_to(ROOT))
+
 def main():
     tpl = (SRC / "_sablona.html").read_text(encoding="utf-8")
     for slug, meta in PROSTREDI.items():
@@ -54,6 +85,7 @@ def main():
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html, encoding="utf-8")
         print("✓", out.relative_to(ROOT))
+    build_prvouka()
 
 if __name__ == "__main__":
     main()

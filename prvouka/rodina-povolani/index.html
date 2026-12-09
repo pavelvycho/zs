@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rodina a povolání – prvouka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#fff8ef; --card:#ffffff; --ink:#2b2a35; --muted:#6f6c7d;
+  --line:#ece4d8; --accent:#ff7a45; --accent2:#4f7cff;
+  --ok:#21a366; --okbg:#e6f7ee; --bad:#e5484d; --badbg:#fdeceb;
+  --chip:#fff1c9; --chipb:#f2c94c; --sel:#4f7cff;
+  --s1:#ff9f68; --s2:#6fcf97; --s3:#56ccf2; --s4:#bb6bd9; --s5:#f2994a; --s6:#eb5757;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:20px;line-height:1.45}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 120px}
+header{text-align:center;margin-bottom:22px}
+header h1{font-size:2.1rem;font-weight:900;margin:.2em 0 .1em;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted);font-size:1rem}
+.name{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;font-weight:700}
+.name input{font:inherit;border:2px solid var(--line);border-radius:12px;padding:6px 12px;width:240px;background:#fff}
+section.task{background:var(--card);border-radius:22px;padding:20px 22px 22px;margin:18px 0;box-shadow:0 2px 0 var(--line),0 8px 24px rgba(80,60,20,.06);border-top:8px solid var(--c,var(--accent))}
+.task h2{margin:0 0 4px;font-size:1.3rem;font-weight:900;display:flex;align-items:center;gap:10px}
+.num{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;font-size:1.1rem;flex:none}
+.hint{color:var(--muted);margin:0 0 14px;font-size:1rem}
+.score{margin-left:auto;font-size:.95rem;font-weight:800;padding:3px 12px;border-radius:999px;background:#f4efe7;color:var(--muted);white-space:nowrap}
+.score.done{background:var(--okbg);color:var(--ok)}
+.sub{font-weight:800;margin:16px 0 8px}
+
+/* chips & zones */
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:58px;padding:10px;border:2px dashed var(--line);border-radius:16px;background:#fffdf8;margin-bottom:14px}
+.pool:empty::after{content:"Všechna slova jsou použitá 👍";color:var(--muted);font-size:.95rem;align-self:center}
+.chip{display:inline-block;padding:7px 16px;background:var(--chip);border:2px solid var(--chipb);border-radius:999px;font-weight:800;cursor:grab;user-select:none;touch-action:none;transition:transform .1s,box-shadow .1s}
+.chip:hover{transform:translateY(-1px);box-shadow:0 3px 0 var(--chipb)}
+.chip.selected{outline:3px solid var(--sel);outline-offset:2px}
+.ghost{position:fixed;pointer-events:none;z-index:1000;transform:rotate(-3deg) scale(1.06);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.dragging{opacity:.35}
+.slot{display:inline-flex;align-items:center;justify-content:center;min-width:150px;min-height:44px;padding:2px 6px;border:2px dashed #c9bfae;border-radius:999px;background:#faf6ef;vertical-align:middle;cursor:pointer}
+.slot:empty::after{content:"sem přetáhni";color:#b4a993;font-size:.85rem}
+.slot.hot,.basket.hot,.pool.hot{border-color:var(--sel);background:#eef3ff}
+.rows{display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 10px;border-radius:14px;border:2px solid transparent}
+.row .w{font-weight:800;min-width:90px}
+.row.ok{background:var(--okbg);border-color:#b8e6cc}
+.row.bad{background:var(--badbg);border-color:#f6c3c2}
+.mark{margin-left:auto;font-size:1.3rem}
+.fix{font-size:.9rem;color:var(--bad);font-weight:700}
+
+select{font:inherit;font-weight:700;padding:6px 10px;border:2px solid #c9bfae;border-radius:12px;background:#fff;cursor:pointer;min-width:150px}
+.sentence{line-height:2.4}
+.mirror{display:inline-block;min-width:90px;text-align:center;border-bottom:2px solid #c9bfae;font-weight:800;color:var(--accent2);line-height:1.6}
+
+/* checkboxes 4b */
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.cb{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer;font-weight:700;background:#fff;user-select:none}
+.cb input{width:22px;height:22px;accent-color:var(--accent2)}
+.cb:has(input:checked){border-color:var(--accent2);background:#eef3ff}
+
+/* 4c */
+.odd{display:flex;gap:8px;flex-wrap:wrap}
+.odd button{font:inherit;font-weight:800;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.odd button.x{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--bad);border-color:var(--bad);color:var(--muted);background:#fff6f6}
+
+/* baskets */
+.baskets{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.basket{min-height:150px;border:3px dashed var(--line);border-radius:18px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.basket h3{width:100%;margin:0 0 4px;font-size:1.05rem;font-weight:900}
+.basket.lich{background:#fff4f8;border-color:#f7c6d9}
+.basket.hanl{background:#f3f4f7;border-color:#cfd3dc}
+.chip.ok{background:var(--okbg);border-color:var(--ok)}
+.chip.bad{background:var(--badbg);border-color:var(--bad)}
+
+table{border-collapse:separate;border-spacing:0 8px;width:100%}
+th{text-align:left;color:var(--muted);font-size:.95rem;padding:0 8px}
+td{padding:4px 8px}
+td:first-child{font-weight:800}
+tr.ok td{background:var(--okbg)} tr.bad td{background:var(--badbg)}
+tr td:first-child{border-radius:12px 0 0 12px} tr td:last-child{border-radius:0 12px 12px 0}
+
+/* ano/ne */
+.yn{display:flex;gap:8px;margin-left:auto}
+.yn button{font:inherit;font-weight:900;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;min-width:70px}
+.yn button.on[data-v="ANO"]{background:#21a366;border-color:#21a366;color:#fff}
+.yn button.on[data-v="NE"]{background:#e5484d;border-color:#e5484d;color:#fff}
+.stmt{flex:1;min-width:240px}
+.stmt i{font-style:normal;font-weight:800;color:var(--accent2)}
+
+/* bottom bar & result */
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,248,239,.94);backdrop-filter:blur(6px);border-top:2px solid var(--line);padding:12px 16px;display:flex;gap:10px;justify-content:center;z-index:50}
+.btn{font:inherit;font-weight:900;font-size:1.05rem;padding:12px 24px;border-radius:16px;border:none;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.btn.main{background:var(--accent);color:#fff}
+.btn.soft{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.result{display:none;text-align:center;background:#fff;border-radius:22px;padding:22px;margin:18px 0;border:3px solid var(--accent)}
+.result.show{display:block}
+.result .big{font-size:2.4rem;font-weight:900;margin:0}
+.result .stars{font-size:2rem;letter-spacing:4px}
+.result p{margin:6px 0;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:rgba(40,30,20,.45);display:none;place-items:center;z-index:200;padding:16px}
+.overlay.show{display:grid}
+.dialog{background:#fff;border-radius:22px;padding:24px;max-width:380px;text-align:center}
+.dialog p{margin:0 0 16px;font-weight:700}
+.dialog .btns{display:flex;gap:10px;justify-content:center}
+@media (max-width:600px){body{font-size:18px}.baskets{grid-template-columns:1fr}.slot{min-width:120px}select{min-width:120px}}
+
+:root{--bg:#f3faf2;--accent:#f2994a}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts button{font:inherit;font-weight:800;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;text-align:left}
+.opts button.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.q{flex:1 1 260px;font-weight:700}
+.baskets{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.basket{background:#fbfbf7}
+.basket h3 small{display:block;font-weight:700;color:var(--muted);font-size:.8rem}
+.explain{margin:-4px 0 14px;background:#fffbea;border:2px solid #f6e3a1;border-radius:14px;padding:2px 14px}
+.explain summary{cursor:pointer;font-weight:800;padding:8px 0;color:#9a6b00}
+.explain p,.explain li,.explain td,.explain th{font-size:.95rem;color:#5c5340}
+.explain table{border-spacing:0;margin:4px 0 10px}
+.explain td,.explain th{padding:3px 10px 3px 0;text-align:left;vertical-align:top}
+.seq{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1}
+.seq .pool{margin:0;min-height:52px;padding:6px 8px;min-width:260px}
+.seq .pool:empty::after{content:"✓";font-size:1rem}
+.seq .slots{display:flex;gap:8px;flex-wrap:wrap}
+.seq .slot{min-width:110px}
+.seq .slot:empty::after{content:"?"}
+.lbl{font-weight:800;color:var(--muted);font-size:.95rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a href="../../" style="display:inline-block;margin-bottom:6px;color:#6f6c7d;font-weight:700;text-decoration:none">← Všechna cvičení</a>
+  <div style="font-size:2.4rem">👨‍👩‍👧</div>
+  <h1>Rodina a povolání</h1>
+  <p>Kdo je kdo v rodině, kdo co dělá a jak třídíme odpad.</p>
+  <div class="name">Test č. <span id="testNo"></span> &nbsp;·&nbsp; Jméno: <input id="jmeno" placeholder="napiš své jméno"></div>
+</header>
+<div id="sections"></div>
+<div class="result" id="result">
+  <p class="big" id="resPts"></p>
+  <div class="stars" id="resStars"></div>
+  <p id="resMsg"></p>
+</div>
+</div>
+
+<div class="bar">
+  <button class="btn soft" id="reset">↺ Smazat odpovědi</button>
+  <button class="btn soft" id="newTest">🎲 Nový test</button>
+  <button class="btn main" id="check">✔ Zkontrolovat</button>
+</div>
+<div class="overlay" id="ov"><div class="dialog">
+  <p>Opravdu smazat všechny odpovědi? Test zůstane stejný.</p>
+  <div class="btns"><button class="btn soft" id="ovNo">Ne</button><button class="btn main" id="ovYes">Ano, smazat</button></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let rnd=Math.random;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const one=a=>a[Math.floor(rnd()*a.length)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
+/* ---------- pomocníci pro obsah testů ---------- */
+// výběr z možností: správná + (n-1) jiných z nabídky
+const choice=(q,a,pool,n=3)=>({q,a,opts:shuffle([a,...pick([...new Set(pool)].filter(x=>x!==a),n-1)])});
+// ANO/NE: z [[věta, pravda], ...] vybere t pravdivých a f nepravdivých
+const yesNo=(list,t=4,f=4)=>shuffle([...pick(list.filter(x=>x[1]),t),...pick(list.filter(x=>!x[1]),f)]).map(([q,a])=>({q,a:a?'ANO':'NE'}));
+// vetřelec: skupiny {název:[členové]} – 3 ze skupiny + 1 z jiné
+const odds=(groups,n)=>pick(Object.keys(groups).filter(k=>groups[k].length>=3),n).map(k=>{
+  const other=one(Object.keys(groups).filter(x=>x!==k));const odd=one(groups[other]);
+  return {words:shuffle([...pick(groups[k],3),odd]),odd};});
+// košíky: {klíč:[položky]} → po m z každého košíku
+const items=(groups,m)=>Object.entries(groups).flatMap(([k,arr])=>pick(arr,m).map(t=>[t,k]));
+
+/* ---------- OBSAH TESTU ---------- */
+// ===== DATABÁZE: RODINA A POVOLÁNÍ =====
+const PRIBUZNI=[["Maminka mé maminky je moje…","babička"],["Maminka mého tatínka je moje…","babička"],["Tatínek mé maminky je můj…","dědeček"],
+  ["Tatínek mého tatínka je můj…","dědeček"],["Sestra mé maminky je moje…","teta"],["Sestra mého tatínka je moje…","teta"],
+  ["Bratr mé maminky je můj…","strýc"],["Bratr mého tatínka je můj…","strýc"],["Syn mé tety je můj…","bratranec"],["Syn mého strýce je můj…","bratranec"],
+  ["Dcera mé tety je moje…","sestřenice"],["Dcera mého strýce je moje…","sestřenice"],["Syn mých rodičů (kromě mě) je můj…","bratr"],["Dcera mých rodičů (kromě mě) je moje…","sestra"]];
+const ZENY=["babička","teta","sestřenice","sestra"],MUZI=["dědeček","strýc","bratranec","bratr"];
+const NASTROJ=[["kuchař","vařečka"],["lékař","fonendoskop"],["zedník","zednická lžíce"],["kadeřnice","fén a hřeben"],["hasič","hasičská hadice"],
+  ["malíř pokojů","váleček na barvu"],["pekař","pekařská pec"],["truhlář","hoblík"],["zahradník","konev"],["řidič","volant"],["listonoš","brašna s dopisy"],
+  ["švadlena","šicí stroj"],["programátor","počítač"]];
+const CINNOST=[["Hasí požáry a zachraňuje lidi.","hasič"],["Léčí nemocné lidi.","lékař"],["Léčí nemocná zvířata.","veterinář"],["Peče chleba a rohlíky.","pekař"],
+  ["Prodává zboží v obchodě.","prodavač"],["Učí děti ve škole.","učitel"],["Staví domy.","zedník"],["Stříhá vlasy.","kadeřník"],["Roznáší dopisy a balíky.","listonoš"],
+  ["Dohlíží na pořádek a chrání lidi.","policista"],["Řídí autobus.","řidič"],["Vaří jídlo v restauraci.","kuchař"],["Pěstuje obilí a chová hospodářská zvířata.","zemědělec"],
+  ["Opravuje auta.","automechanik"]];
+const KONTEJNER={modry:["noviny","časopis","starý sešit","papírová krabice","leták"],zluty:["PET lahev","kelímek od jogurtu","igelitová taška","plastová lahev od šamponu"],
+  zeleny:["sklenice od okurek","skleněná lahev od džusu","sklenička od přesnídávky","skleněná lahev od sirupu"]};
+
+const TEST=[
+ {title:"Kdo je kdo v rodině?",hint:"Vyber, jak se příbuzný jmenuje.",
+  explain:`<table><tr><th>Babička, dědeček</th><td>rodiče maminky nebo tatínka</td></tr><tr><th>Teta, strýc</th><td>sestra nebo bratr maminky či tatínka</td></tr>
+  <tr><th>Bratranec, sestřenice</th><td>děti tety nebo strýce</td></tr><tr><th>Bratr, sestra</th><td>další děti mých rodičů</td></tr></table>`,
+  gen:()=>({type:"choice",rows:pick(PRIBUZNI,10).map(([q,a])=>choice(q,a,ZENY.includes(a)?ZENY:MUZI))})},
+
+ {title:"Co kdo potřebuje k práci?",hint:"Vyber, co dané povolání potřebuje.",
+  explain:`<p>Každé povolání má své nástroje: kuchař vaří <b>vařečkou</b>, lékař poslouchá srdce <b>fonendoskopem</b>, zedník roztírá maltu <b>zednickou lžící</b>, truhlář hobluje dřevo <b>hoblíkem</b>.</p>`,
+  gen:()=>({type:"choice",rows:pick(NASTROJ,10).map(([p,a])=>choice(`Co potřebuje <b>${p}</b>?`,a,NASTROJ.map(x=>x[1])))})},
+
+ {title:"Kdo to dělá?",hint:"Vyber povolání.",
+  explain:`<p>Povolání (profese) je práce, kterou lidé dělají a za kterou dostávají peníze. Zeptej se doma, jaké povolání mají rodiče.</p>`,
+  gen:()=>({type:"choice",rows:pick(CINNOST,10).map(([q,a])=>choice(q,a,CINNOST.map(x=>x[1])))})},
+
+ {title:"Do kterého kontejneru?",hint:"Odpad třídíme. Přetáhni věci do správného kontejneru.",
+  explain:`<ul><li><b>Modrý</b> kontejner – papír (noviny, sešity, krabice)</li><li><b>Žlutý</b> kontejner – plasty (PET lahve, kelímky, igelit)</li><li><b>Zelený</b> kontejner – sklo (sklenice, skleněné lahve)</li></ul><p>Tříděním odpadu chráníme přírodu – z papíru, plastu i skla se vyrábějí nové věci.</p>`,
+  gen:()=>({type:"baskets",baskets:[["modry","🟦 Modrý – papír"],["zluty","🟨 Žlutý – plast"],["zeleny","🟩 Zelený – sklo"]],items:items(KONTEJNER,4)})},
+
+ {title:"ANO, nebo NE?",hint:"Klikni na správnou odpověď.",
+  gen:()=>({type:"yn",rows:yesNo([
+    ["Maminka mé maminky je moje babička.",true],["Bratr mého tatínka je můj strýc.",true],["Dcera mé tety je moje sestřenice.",true],["Veterinář léčí zvířata.",true],
+    ["Noviny patří do modrého kontejneru.",true],["PET lahev patří do žlutého kontejneru.",true],["Sklenice od okurek patří do zeleného kontejneru.",true],["Pekař peče chleba.",true],
+    ["Bratr mého tatínka je můj dědeček.",false],["Syn mé tety je můj strýc.",false],["Listonoš opravuje auta.",false],["Kadeřník staví domy.",false],
+    ["Noviny patří do žlutého kontejneru.",false],["Skleněná lahev patří do modrého kontejneru.",false],["Sestra mé maminky je moje sestřenice.",false],["Hasič léčí nemocné lidi.",false]])})}
+];
+
+
+/* ---------- vykreslení ---------- */
+let seed=0,checked=false,drag=null,selected=null;
+const mark='<span class="mark"></span>';
+function render(sec,si){
+  const d=sec.gen(), g='g'+si; let body='', max=0;
+  if(d.type==='baskets'){
+    max=d.items.length;
+    body=`<div class="pool zone" data-group="${g}">${shuffle(d.items).map(([t,k])=>`<span class="chip" data-group="${g}" data-value="${esc(t)}" data-kind="${k}">${t}</span>`).join('')}</div>
+    <div class="baskets">${d.baskets.map(([k,l])=>`<div class="basket zone" data-group="${g}" data-kind="${k}"><h3>${l}</h3></div>`).join('')}</div>`;
+  }else if(d.type==='choice'){
+    max=d.rows.length;
+    body=`<div class="rows">${d.rows.map(r=>`<div class="row" data-k="choice" data-answer="${esc(r.a)}"><span class="q">${r.q}</span><span class="opts">${r.opts.map(o=>`<button type="button" data-v="${esc(o)}">${o}</button>`).join('')}</span>${mark}</div>`).join('')}</div>`;
+  }else if(d.type==='yn'){
+    max=d.rows.length;
+    body=`<div class="rows">${d.rows.map((r,i)=>`<div class="row" data-k="choice" data-answer="${r.a}"><span class="stmt">${i+1}. ${r.q}</span><span class="yn"><button type="button" data-v="ANO">ANO</button><button type="button" data-v="NE">NE</button></span><span class="mark" style="margin-left:6px"></span></div>`).join('')}</div>`;
+  }else if(d.type==='odd'){
+    max=d.rows.length;
+    body=`<div class="rows">${d.rows.map(r=>`<div class="row" data-k="odd"><span class="odd">${r.words.map(w=>`<button type="button" data-odd="${w===r.odd?1:0}">${w}</button>`).join('')}</span>${mark}</div>`).join('')}</div>`;
+  }else if(d.type==='order'){
+    max=d.rows.length;
+    body=`<div class="rows">${d.rows.map((r,ri)=>{const gg=g+'_'+ri;let sh;do{sh=shuffle(r.items)}while(sh.join()===r.items.join());
+      return `<div class="row" data-k="seq">${r.label?`<span class="lbl">${r.label}</span>`:''}<span class="seq"><span class="pool zone" data-group="${gg}">${sh.map(x=>`<span class="chip" data-group="${gg}" data-value="${esc(x)}">${x}</span>`).join('')}</span><span class="slots">${r.items.map(x=>`<span class="slot zone single" data-group="${gg}" data-answer="${esc(x)}"></span>`).join('')}</span></span>${mark}</div>`}).join('')}</div>`;
+  }
+  const colors=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)','var(--s6)','#2d9cdb','#9b51e0'];
+  return `<section class="task" style="--c:${colors[si%colors.length]}" data-max="${max}">
+    <h2><span class="num">${si+1}</span>${sec.title} <span class="score"></span></h2>
+    ${sec.hint?`<p class="hint">${sec.hint}</p>`:''}
+    ${sec.explain?`<details class="explain"><summary>💡 Vysvětlivka</summary>${sec.explain}</details>`:''}
+    ${body}</section>`;
+}
+let MAX=0;
+function build(sd){
+  seed=sd;rnd=mulberry32(sd);$('#testNo').textContent=sd;
+  try{history.replaceState(null,'','#t'+sd)}catch(e){}
+  $('#sections').innerHTML=TEST.map(render).join('');
+  MAX=[...document.querySelectorAll('section.task')].reduce((s,x)=>s+ +x.dataset.max,0);
+  $('#result').classList.remove('show');checked=false;selected=null;
+}
+
+/* ---------- přetahování (myš i prst) ---------- */
+const poolOf=g=>document.querySelector(`.pool[data-group="${g}"]`);
+function place(c,zone){
+  if(zone.classList.contains('single')){const ex=zone.querySelector('.chip');if(ex&&ex!==c)poolOf(ex.dataset.group).appendChild(ex)}
+  zone.appendChild(c);c.classList.remove('ok','bad');if(checked)grade(false);
+}
+function zoneAt(x,y,g){const el=document.elementFromPoint(x,y);const z=el&&el.closest('.zone');return z&&z.dataset.group===g?z:null}
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.chip');if(!c)return;e.preventDefault();drag={c,x:e.clientX,y:e.clientY,moved:false,ghost:null,hot:null}});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){
+    drag.moved=true;const r=drag.c.getBoundingClientRect();drag.dx=drag.x-r.left;drag.dy=drag.y-r.top;
+    drag.ghost=drag.c.cloneNode(true);drag.ghost.classList.add('ghost');drag.ghost.classList.remove('selected');
+    document.body.appendChild(drag.ghost);drag.c.classList.add('dragging');
+    if(selected){selected.classList.remove('selected');selected=null}
+  }
+  if(drag.moved){
+    drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';
+    const z=zoneAt(e.clientX,e.clientY,drag.c.dataset.group);
+    if(drag.hot!==z){drag.hot&&drag.hot.classList.remove('hot');z&&z.classList.add('hot');drag.hot=z}
+  }
+});
+document.addEventListener('pointerup',e=>{
+  if(!drag)return;const d=drag;drag=null;
+  if(d.moved){d.ghost.remove();d.c.classList.remove('dragging');d.hot&&d.hot.classList.remove('hot');const z=zoneAt(e.clientX,e.clientY,d.c.dataset.group);if(z)place(d.c,z)}
+  else{if(selected===d.c){d.c.classList.remove('selected');selected=null;return}selected&&selected.classList.remove('selected');selected=d.c;d.c.classList.add('selected')}
+});
+document.addEventListener('pointercancel',()=>{if(drag){drag.ghost&&drag.ghost.remove();drag.c.classList.remove('dragging');drag.hot&&drag.hot.classList.remove('hot');drag=null}});
+document.addEventListener('click',e=>{
+  if(e.target.closest('.chip'))return;
+  const z=e.target.closest('.zone');
+  if(z&&selected&&z.dataset.group===selected.dataset.group){selected.classList.remove('selected');place(selected,z);selected=null;return}
+  const b=e.target.closest('.odd button');
+  if(b){b.parentNode.querySelectorAll('button').forEach(x=>x!==b&&x.classList.remove('x'));b.classList.toggle('x');if(checked)grade(false);return}
+  const o=e.target.closest('.opts button, .yn button');
+  if(o){o.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===o));if(checked)grade(false);return}
+});
+
+/* ---------- hodnocení ---------- */
+function setRow(r,ok){r.classList.toggle('ok',ok);r.classList.toggle('bad',!ok);const m=r.querySelector('.mark');if(m)m.textContent=ok?'✅':'❌'}
+function grade(scroll){
+  checked=true;let total=0;
+  document.querySelectorAll('section.task').forEach(sec=>{
+    let pts=0;
+    sec.querySelectorAll('[data-k]').forEach(r=>{
+      const k=r.dataset.k;let ok=false;
+      if(k==='choice'){const on=r.querySelector('button.on');ok=!!on&&on.dataset.v===r.dataset.answer}
+      else if(k==='odd'){const x=r.querySelector('button.x');ok=!!x&&x.dataset.odd==='1'}
+      else if(k==='seq'){ok=[...r.querySelectorAll('.slot')].every(s=>{const c=s.querySelector('.chip');return c&&c.dataset.value===s.dataset.answer})}
+      pts+=ok?1:0;setRow(r,ok);
+    });
+    sec.querySelectorAll('.chip[data-kind]').forEach(c=>{const b=c.closest('.basket');const ok=!!b&&b.dataset.kind===c.dataset.kind;c.classList.toggle('ok',ok);c.classList.toggle('bad',!ok);pts+=ok?1:0});
+    const max=+sec.dataset.max,sc=sec.querySelector('.score');sc.textContent=`${pts} / ${max} b.`;sc.classList.toggle('done',pts===max);total+=pts;
+  });
+  const p=total/MAX, g=p>=.9?1:p>=.74?2:p>=.52?3:p>=.3?4:5;
+  const stars=['','⭐⭐⭐⭐⭐','⭐⭐⭐⭐','⭐⭐⭐','⭐⭐','⭐'][g];
+  const msg=['','Výborně! Jsi jednička! 🎉','Moc hezké! Jen pár chybiček. 👍','Dobrá práce, ještě trochu procvičit. 💪','Zkus to ještě jednou, zvládneš to! 🙂','Nevadí – projdeme to spolu a zkusíme znovu. 🤗'][g];
+  const n=$('#jmeno').value.trim();
+  $('#resPts').textContent=`${total} z ${MAX} bodů`;$('#resStars').textContent=stars;
+  $('#resMsg').innerHTML=`${n?esc(n)+', ':''}${msg}<br><small>Známka (orientačně): <b>${g}</b> · Chyby jsou označené ❌ – můžeš je opravit a zkontrolovat znovu. Nápovědu najdeš ve 💡 Vysvětlivkách.</small>`;
+  $('#result').classList.add('show');
+  if(scroll&&$('#result').scrollIntoView)$('#result').scrollIntoView({behavior:'smooth',block:'center'});
+}
+const newSeed=()=>1000+Math.floor(Math.random()*9000);
+$('#check').onclick=()=>grade(true);
+$('#newTest').onclick=()=>{build(newSeed());window.scrollTo({top:0,behavior:'smooth'})};
+$('#reset').onclick=()=>$('#ov').classList.add('show');
+$('#ovNo').onclick=()=>$('#ov').classList.remove('show');
+$('#ovYes').onclick=()=>{$('#ov').classList.remove('show');build(seed);window.scrollTo({top:0,behavior:'smooth'})};
+const hm=(location.hash||'').match(/^#t(\d+)$/);
+build(hm?+hm[1]:newSeed());
+</script>
+</body>
+</html>

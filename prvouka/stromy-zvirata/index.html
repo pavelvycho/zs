@@ -135,6 +135,12 @@ tr td:first-child{border-radius:12px 0 0 12px} tr td:last-child{border-radius:0 
 .chip.bad[data-should]::after{content:" → " attr(data-should);font-size:.8em;font-weight:800;color:var(--bad)}
 .fix{display:block;width:100%;font-size:.9rem;color:var(--ok);font-weight:800}
 .firstnote{font-size:.95rem}
+.clockbox{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap}
+svg.clock{flex:none;max-width:170px}
+svg.clock.inter{cursor:grab;touch-action:none}
+.cbtns{display:flex;flex-direction:column;gap:8px;font-weight:800;font-size:.9rem;color:var(--muted)}
+.cbtns button{font:inherit;font-weight:900;width:38px;height:34px;margin-left:4px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.row .q svg.clock{display:block;margin:2px 0}
 .cnt{display:inline-block;margin-left:6px;font-size:.8rem;font-weight:800;padding:1px 8px;border-radius:999px;background:#eee;color:var(--muted);vertical-align:middle}
 .cnt.full{background:var(--okbg);color:var(--ok)}.cnt.over{background:var(--badbg);color:var(--bad)}
 .basket .chip{border-radius:14px}
@@ -187,6 +193,29 @@ const odds=(groups,n)=>pick(Object.keys(groups).filter(k=>groups[k].length>=3),n
   return {words:shuffle([...pick(groups[k],3),odd]),odd};});
 // košíky: {klíč:[položky]} → po m z každého košíku
 const items=(groups,m)=>Object.entries(groups).flatMap(([k,arr])=>pick(arr,m).map(t=>[t,k]));
+
+/* ---------- ručičkové hodiny ---------- */
+const H_CELE=["","jedna hodina","dvě hodiny","tři hodiny","čtyři hodiny","pět hodin","šest hodin","sedm hodin","osm hodin","devět hodin","deset hodin","jedenáct hodin","dvanáct hodin"];
+const H_PUL=["","jedné","druhé","třetí","čtvrté","páté","šesté","sedmé","osmé","deváté","desáté","jedenácté","dvanácté"];
+const H_NA=["","jednu","dvě","tři","čtyři","pět","šest","sedm","osm","devět","deset","jedenáct","dvanáct"];
+// h = 1–12 (hodina na ciferníku), m = 0/15/30/45
+function casSlovy(h,m){const n=h%12+1;
+  if(m===0)return H_CELE[h];if(m===30)return "půl "+H_PUL[n];if(m===15)return "čtvrt na "+H_NA[n];return "tři čtvrtě na "+H_NA[n];}
+function clockSVG(h,m,inter){
+  let s=`<svg class="clock${inter?' inter':''}" viewBox="0 0 200 200" width="170" height="170" aria-label="hodiny">`;
+  s+=`<circle cx="100" cy="100" r="93" fill="#fff" stroke="#2b2a35" stroke-width="5"/>`;
+  for(let i=0;i<60;i++){const a=i*Math.PI/30,r1=i%5?84:78;s+=`<line x1="${(100+r1*Math.sin(a)).toFixed(1)}" y1="${(100-r1*Math.cos(a)).toFixed(1)}" x2="${(100+88*Math.sin(a)).toFixed(1)}" y2="${(100-88*Math.cos(a)).toFixed(1)}" stroke="#2b2a35" stroke-width="${i%5?1.5:3}"/>`}
+  for(let n=1;n<=12;n++){const a=n*Math.PI/6;s+=`<text x="${(100+64*Math.sin(a)).toFixed(1)}" y="${(100-64*Math.cos(a)+7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="800" font-family="Nunito,sans-serif" fill="#2b2a35">${n}</text>`}
+  const hh=((h%12)+m/60)*30, mm=m*6;
+  s+=`<g class="ghosth" style="display:none"><line class="gh" x1="100" y1="100" x2="100" y2="52" stroke="#21a366" stroke-width="8" stroke-linecap="round" stroke-dasharray="4 5"/><line class="gm" x1="100" y1="100" x2="100" y2="22" stroke="#21a366" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 5"/></g>`;
+  s+=`<line class="hh" x1="100" y1="110" x2="100" y2="52" stroke="#2b2a35" stroke-width="8" stroke-linecap="round" transform="rotate(${hh} 100 100)"/>`;
+  s+=`<line class="mh" x1="100" y1="112" x2="100" y2="22" stroke="#4f7cff" stroke-width="5" stroke-linecap="round" transform="rotate(${mm} 100 100)"/>`;
+  s+=`<circle cx="100" cy="100" r="7" fill="#2b2a35"/></svg>`;
+  return s;
+}
+function setHands(svg,h,m,ghost){const hh=((h%12)+m/60)*30,mm=m*6;
+  if(ghost){svg.querySelector('.gh').setAttribute('transform',`rotate(${hh} 100 100)`);svg.querySelector('.gm').setAttribute('transform',`rotate(${mm} 100 100)`);svg.querySelector('.ghosth').style.display=''}
+  else{svg.querySelector('.hh').setAttribute('transform',`rotate(${hh} 100 100)`);svg.querySelector('.mh').setAttribute('transform',`rotate(${mm} 100 100)`)}}
 
 /* ---------- OBSAH TESTU ---------- */
 // ===== DATABÁZE: STROMY A DOMÁCÍ ZVÍŘATA =====
@@ -252,6 +281,9 @@ function render(sec,si){
   }else if(d.type==='odd'){
     max=d.rows.length;
     body=`<div class="rows">${d.rows.map(r=>`<div class="row" data-k="odd"><span class="odd">${r.words.map(w=>`<button type="button" data-odd="${w===r.odd?1:0}">${w}</button>`).join('')}</span>${mark}</div>`).join('')}</div>`;
+  }else if(d.type==='clockset'){
+    max=d.rows.length;
+    body=`<div class="rows">${d.rows.map(r=>`<div class="row" data-k="clock" data-h="${r.h}" data-m="${r.m}" data-ch="12" data-cm="0" data-label="${esc(casSlovy(r.h,r.m))}"><span class="q">Nastav: <b>${casSlovy(r.h,r.m)}</b></span><span class="clockbox">${clockSVG(12,0,true)}<span class="cbtns"><span>Malá ručička <button type="button" data-act="h-">◀</button><button type="button" data-act="h+">▶</button></span><span>Velká ručička <button type="button" data-act="m-">◀</button><button type="button" data-act="m+">▶</button></span></span></span>${mark}</div>`).join('')}</div>`;
   }else if(d.type==='order'){
     max=d.rows.length;
     body=`<div class="rows">${d.rows.map((r,ri)=>{const gg=g+'_'+ri;let sh;do{sh=shuffle(r.items)}while(sh.join()===r.items.join());
@@ -281,6 +313,21 @@ function place(c,zone){
   zone.appendChild(c);c.classList.remove('ok','bad');c.removeAttribute('data-should');updCnt();if(checked)grade(false);
 }
 function zoneAt(x,y,g){const el=document.elementFromPoint(x,y);const z=el&&el.closest('.zone');return z&&z.dataset.group===g?z:null}
+/* ---------- nastavování ručiček (tažení i tlačítka) ---------- */
+let cdrag=null;
+function clockUpdate(r){setHands(r.querySelector('svg.clock'),+r.dataset.ch,+r.dataset.cm);if(checked)grade(false)}
+document.addEventListener('pointerdown',e=>{const svg=e.target.closest('svg.clock.inter');if(!svg)return;e.preventDefault();
+  const rc=svg.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2,dist=Math.hypot(e.clientX-cx,e.clientY-cy)/(rc.width/2);
+  cdrag={svg,row:svg.closest('.row'),hand:dist>0.62?'m':'h',cx,cy};clockMove(e)});
+function clockMove(e){if(!cdrag)return;const deg=(Math.atan2(e.clientX-cdrag.cx,-(e.clientY-cdrag.cy))*180/Math.PI+360)%360,r=cdrag.row;
+  if(cdrag.hand==='m'){r.dataset.cm=(Math.round(deg/90)*15)%60}
+  else{let h=Math.round(deg/30-(+r.dataset.cm)/60);h=((h%12)+12)%12;r.dataset.ch=h===0?12:h}
+  setHands(cdrag.svg,+r.dataset.ch,+r.dataset.cm)}
+document.addEventListener('pointermove',e=>{if(cdrag){e.preventDefault();clockMove(e)}});
+document.addEventListener('pointerup',()=>{if(cdrag){const r=cdrag.row;cdrag=null;if(checked)grade(false)}});
+document.addEventListener('click',e=>{const b=e.target.closest('.cbtns button');if(!b)return;const r=b.closest('.row');let h=+r.dataset.ch,m=+r.dataset.cm;
+  const a=b.dataset.act;if(a==='h+')h=h%12+1;if(a==='h-')h=(h+10)%12+1;if(a==='m+')m=(m+15)%60;if(a==='m-')m=(m+45)%60;r.dataset.ch=h;r.dataset.cm=m;clockUpdate(r)});
+
 document.addEventListener('pointerdown',e=>{const c=e.target.closest('.chip');if(!c)return;e.preventDefault();drag={c,x:e.clientX,y:e.clientY,moved:false,ghost:null,hot:null}});
 document.addEventListener('pointermove',e=>{
   if(!drag)return;
@@ -327,6 +374,8 @@ function grade(scroll){
         r.querySelectorAll('button').forEach(b=>{if(b.dataset.v===r.dataset.answer)b.classList.add('right');else if(b===on)b.classList.add('wrong')})}
       else if(k==='odd'){const x=r.querySelector('button.x');ok=!!x&&x.dataset.odd==='1';
         if(!ok){r.querySelector('button[data-odd="1"]').classList.add('right')}}
+      else if(k==='clock'){ok=(+r.dataset.ch%12)===(+r.dataset.h%12)&&+r.dataset.cm===+r.dataset.m;const svg=r.querySelector('svg.clock');svg.querySelector('.ghosth').style.display='none';
+        if(!ok){setHands(svg,+r.dataset.h,+r.dataset.m,true);const f=document.createElement('span');f.className='fix';f.textContent='Správně: '+r.dataset.label+' (zelené čárkované ručičky)';r.appendChild(f)}}
       else if(k==='seq'){const sl=[...r.querySelectorAll('.slot')];ok=sl.every(s=>{const c=s.querySelector('.chip');return c&&c.dataset.value===s.dataset.answer});
         if(!ok){const f=document.createElement('span');f.className='fix';f.textContent='Správně: '+sl.map(s=>s.dataset.answer).join(' – ');r.appendChild(f)}}
       pts+=ok?1:0;setRow(r,ok);

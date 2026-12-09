@@ -48,7 +48,7 @@ PRVOUKA = {
     "zvirata-v-zime": dict(TITLE="Zvířata v zimě", EMOJI="❄️", COLOR="#2d9cdb",
         INTRO="Kdo spí, kdo odlétá a kdo hledá potravu i ve sněhu?"),
     "cas-kalendar": dict(TITLE="Čas a kalendář", EMOJI="📅", COLOR="#9b51e0",
-        INTRO="Měsíce, dny v týdnu, roční období, včera, dnes a zítra."),
+        INTRO="Hodiny, měsíce, dny v týdnu, roční období, včera, dnes a zítra."),
     "rodina-povolani": dict(TITLE="Rodina a povolání", EMOJI="👨‍👩‍👧", COLOR="#f2994a",
         INTRO="Kdo je kdo v rodině, kdo co dělá a jak třídíme odpad."),
     "stromy-zvirata": dict(TITLE="Stromy a domácí zvířata", EMOJI="🌳", COLOR="#21a366",

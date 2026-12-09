@@ -47,7 +47,7 @@ const TEST=[
  {title:"Nastav hodiny",hint:"Nastav ručičky na správný čas. Ručičku chyť a posuň, nebo použij tlačítka ◀ ▶.",
   explain:`<p>Nejdřív nastav <b>velkou ručičku</b> (minuty): celá = nahoru, čtvrt = doprava, půl = dolů, tři čtvrtě = doleva. Potom <b>malou ručičku</b> (hodiny) – při čtvrt, půl a tři čtvrtě ukazuje mezi čísla, blíž k hodině, která přijde.</p>`,
   gen:()=>{const rows=[],used=new Set();
-    while(rows.length<6){const h=1+Math.floor(rnd()*12),m=one([0,15,30,45]);if((h===12&&m===0)||used.has(h+':'+m))continue;used.add(h+':'+m);rows.push({h,m})}
+    while(rows.length<6){const h=1+Math.floor(rnd()*12),m=one([0,15,30,45]);if((h===12&&m===30)||used.has(h+':'+m))continue;used.add(h+':'+m);rows.push({h,m})}
     return {type:"clockset",rows}}},
  {title:"Včera, dnes, zítra",hint:"Vyber správný den.",
   explain:`<p><b>Včera</b> je den před dneškem, <b>zítra</b> den po dnešku. Vezmi den, který je dnes, a posuň se o jeden zpátky nebo dopředu.</p>`,

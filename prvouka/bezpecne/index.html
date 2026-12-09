@@ -138,6 +138,7 @@ tr td:first-child{border-radius:12px 0 0 12px} tr td:last-child{border-radius:0 
 .clockbox{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap}
 svg.clock{flex:none;max-width:170px}
 svg.clock.inter{cursor:grab;touch-action:none}
+svg.clock .grab{stroke-width:9;filter:drop-shadow(0 0 3px rgba(79,124,255,.6))}
 .cbtns{display:flex;flex-direction:column;gap:8px;font-weight:800;font-size:.9rem;color:var(--muted)}
 .cbtns button{font:inherit;font-weight:900;width:38px;height:34px;margin-left:4px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer}
 .row .q svg.clock{display:block;margin:2px 0}
@@ -308,7 +309,7 @@ function render(sec,si){
     body=`<div class="rows">${d.rows.map(r=>`<div class="row" data-k="odd"><span class="odd">${r.words.map(w=>`<button type="button" data-odd="${w===r.odd?1:0}">${w}</button>`).join('')}</span>${mark}</div>`).join('')}</div>`;
   }else if(d.type==='clockset'){
     max=d.rows.length;
-    body=`<div class="rows">${d.rows.map(r=>`<div class="row" data-k="clock" data-h="${r.h}" data-m="${r.m}" data-ch="12" data-cm="0" data-label="${esc(casSlovy(r.h,r.m))}"><span class="q">Nastav: <b>${casSlovy(r.h,r.m)}</b></span><span class="clockbox">${clockSVG(12,0,true)}<span class="cbtns"><span>Malá ručička <button type="button" data-act="h-">◀</button><button type="button" data-act="h+">▶</button></span><span>Velká ručička <button type="button" data-act="m-">◀</button><button type="button" data-act="m+">▶</button></span></span></span>${mark}</div>`).join('')}</div>`;
+    body=`<div class="rows">${d.rows.map(r=>`<div class="row" data-k="clock" data-h="${r.h}" data-m="${r.m}" data-ch="12" data-cm="30" data-label="${esc(casSlovy(r.h,r.m))}"><span class="q">Nastav: <b>${casSlovy(r.h,r.m)}</b></span><span class="clockbox">${clockSVG(12,30,true)}<span class="cbtns"><span>Malá ručička <button type="button" data-act="h-">◀</button><button type="button" data-act="h+">▶</button></span><span>Velká ručička <button type="button" data-act="m-">◀</button><button type="button" data-act="m+">▶</button></span></span></span>${mark}</div>`).join('')}</div>`;
   }else if(d.type==='order'){
     max=d.rows.length;
     body=`<div class="rows">${d.rows.map((r,ri)=>{const gg=g+'_'+ri;let sh;do{sh=shuffle(r.items)}while(sh.join()===r.items.join());
@@ -343,13 +344,18 @@ let cdrag=null;
 function clockUpdate(r){setHands(r.querySelector('svg.clock'),+r.dataset.ch,+r.dataset.cm);if(checked)grade(false)}
 document.addEventListener('pointerdown',e=>{const svg=e.target.closest('svg.clock.inter');if(!svg)return;e.preventDefault();
   const rc=svg.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2,dist=Math.hypot(e.clientX-cx,e.clientY-cy)/(rc.width/2);
-  cdrag={svg,row:svg.closest('.row'),hand:dist>0.62?'m':'h',cx,cy};clockMove(e)});
+  // kterou ručičku chytám: dál od středu než konec malé ručičky = velká; jinak ta, která je úhlem blíž
+  const r=svg.closest('.row'),deg=(Math.atan2(e.clientX-cx,-(e.clientY-cy))*180/Math.PI+360)%360;
+  const ang=(a,b)=>{const d=Math.abs(a-b)%360;return Math.min(d,360-d)};
+  const mA=(+r.dataset.cm)*6,hA=((+r.dataset.ch%12)+(+r.dataset.cm)/60)*30;
+  const hand=dist>0.5?'m':(ang(deg,mA)<=ang(deg,hA)&&dist>0.2?'m':'h');
+  cdrag={svg,row:r,hand,cx,cy};svg.querySelector(hand==='m'?'.mh':'.hh').classList.add('grab');clockMove(e)});
 function clockMove(e){if(!cdrag)return;const deg=(Math.atan2(e.clientX-cdrag.cx,-(e.clientY-cdrag.cy))*180/Math.PI+360)%360,r=cdrag.row;
   if(cdrag.hand==='m'){r.dataset.cm=(Math.round(deg/90)*15)%60}
   else{let h=Math.round(deg/30-(+r.dataset.cm)/60);h=((h%12)+12)%12;r.dataset.ch=h===0?12:h}
   setHands(cdrag.svg,+r.dataset.ch,+r.dataset.cm)}
 document.addEventListener('pointermove',e=>{if(cdrag){e.preventDefault();clockMove(e)}});
-document.addEventListener('pointerup',()=>{if(cdrag){const r=cdrag.row;cdrag=null;if(checked)grade(false)}});
+document.addEventListener('pointerup',()=>{if(cdrag){cdrag.svg.querySelectorAll('.grab').forEach(x=>x.classList.remove('grab'));cdrag=null;if(checked)grade(false)}});
 document.addEventListener('click',e=>{const b=e.target.closest('.cbtns button');if(!b)return;const r=b.closest('.row');let h=+r.dataset.ch,m=+r.dataset.cm;
   const a=b.dataset.act;if(a==='h+')h=h%12+1;if(a==='h-')h=(h+10)%12+1;if(a==='m+')m=(m+15)%60;if(a==='m-')m=(m+45)%60;r.dataset.ch=h;r.dataset.cm=m;clockUpdate(r)});
 

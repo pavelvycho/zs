@@ -15,6 +15,14 @@ const VETY=[
  ["Tomáš jí rohlík.","rohlík","rohlik"],["Na louce se pase kráva.","kráva","krava"],["Kluci hrají fotbal.","hrají","hrajý"],
  ["Na stole je talíř.","talíř","taliř"],["Chobotnice žije v moři.","žije","žyje"],["Na kopci stojí hrad.","hrad","hrat"]
 ];
+// Vynechané a přehozené písmeno: [správná věta, slovo, chybný tvar] – v každém testu 1–2 z nich
+const VETY_PISMENA=[
+ ["U plotu roste vysoký strom.","strom","stom"],["Kamarád mi půjčil pastelky.","Kamarád","Kamrád"],["V létě jíme zmrzlinu.","zmrzlinu","zmzlinu"],
+ ["Tatínek opravuje kolo.","opravuje","opavuje"],["Jdeme do knihovny.","knihovny","knihony"],["Pod stromem sedí veverka.","veverka","veveka"],
+ ["Na podzim padá listí.","podzim","podim"],["Ve škole píšeme diktát.","diktát","dikát"],
+ ["Na stromě visí hruška.","hruška","hurška"],["Máma koupila mrkev.","mrkev","mkrev"],["V zahradě žije krtek.","krtek","ktrek"],
+ ["Na stole stojí hrnek.","hrnek","hnrek"],["Ve vodě plave kapr.","kapr","karp"]
+];
 // Zapomenutá diakritika: správný tvar (bez diakritiky ho test vytvoří sám)
 const DIAK_SLOVA=["kočka","dům","růže","žába","čepice","řeka","míč","kůň","hřiště","šňůra","čáp","tužka","učitelka","slepička",
  "houpačka","dárek","sníh","stůl","švestka","žirafa","čokoláda","třída","kuře","židle","škola","sešit","písnička"];
@@ -40,10 +48,12 @@ const gap=w=>`<span class="gapw">${w.replace('_','<b>_</b>')}</span>`;
 
 const TEST=[
  {title:"Najdi chybu",hint:"Klikni na slovo, ve kterém je chyba. Když je věta celá správně, klikni na <b>✔ Věta je správně</b>. V každé větě je nejvýš jedna chyba.",
-  explain:`<p>Čti větu pomalu, slovo po slově, a zkontroluj:</p><ul><li>velké písmeno na začátku věty a u jmen,</li><li>čárky, háčky a kroužky,</li><li>i/y po tvrdých a měkkých souhláskách,</li><li>písmeno na konci slova,</li><li>dě, tě, ně.</li></ul>`,
-  gen:()=>{const v=shuffle(VETY).slice(0,12);
-    return {type:"find",rows:v.map(([s,w,x],i)=>{const t=s.split(' ');const idx=t.findIndex(k=>k.replace(/[.,!?]$/,'')===w);
-      if(i<7){const p=t[idx].slice(w.length);t[idx]=x+p;return {tokens:t,err:idx,fix:w}}return {tokens:t,err:-1}}).sort(()=>rnd()-.5)}}},
+  explain:`<p>Čti větu pomalu, slovo po slově, a zkontroluj:</p><ul><li>velké písmeno na začátku věty a u jmen,</li><li>čárky, háčky a kroužky,</li><li>i/y po tvrdých a měkkých souhláskách,</li><li>písmeno na konci slova,</li><li>dě, tě, ně,</li><li>jestli ve slově <b>nechybí písmeno</b> a jestli nejsou dvě písmena <b>přehozená</b>.</li></ul>`,
+  gen:()=>{const np=1+Math.floor(rnd()*2), v=shuffle(VETY);
+    const chyby=[...pick(VETY_PISMENA,np),...v.slice(0,7-np)], spravne=v.slice(7-np,12-np);
+    const row=([s,w,x],err)=>{const t=s.split(' ');const idx=t.findIndex(k=>k.replace(/[.,!?]$/,'')===w);
+      if(err){t[idx]=x+t[idx].slice(w.length);return {tokens:t,err:idx,fix:w}}return {tokens:t,err:-1}};
+    return {type:"find",rows:shuffle([...chyby.map(c=>row(c,true)),...spravne.map(c=>row(c,false))])}}},
 
  {title:"Zapomenutá diakritika",hint:"Ve slovech chybí čárky, háčky a kroužky. <b>Klepni na písmeno</b> a přidáš je. Dalším klepnutím písmeno změníš zpátky.",
   explain:`<p>Řekni si slovo nahlas. Kde slyšíš <b>dlouhou samohlásku</b>, patří nad ni čárka (u <b>ů</b> kroužek). Kde slyšíš <b>č, š, ž, ř, ň, ě</b>, patří tam háček.</p>`,

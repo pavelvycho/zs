@@ -137,6 +137,23 @@ tr td:first-child{border-radius:12px 0 0 12px} tr td:last-child{border-radius:0 
 .fix{display:block;width:100%;font-size:.9rem;color:var(--ok);font-weight:800}
 .fix.miss{color:#b7791f}
 .firstnote{font-size:.95rem}
+.words{display:flex;flex-wrap:wrap;gap:4px 0;flex:1 1 320px;align-items:center}
+.words button{font:inherit;font-weight:700;font-size:1.15rem;padding:3px 5px;border-radius:10px;border:2px solid transparent;background:transparent;cursor:pointer;color:var(--ink)}
+.words button:hover{background:#f1ecff}
+.words button.on{border-color:var(--accent2);background:#eef3ff}
+.words button.cap.on{color:var(--accent2)}
+[data-k="find"] .words button.on{border-color:var(--bad);background:#fff1f1;text-decoration:underline wavy var(--bad)}
+.okbtn{font:inherit;font-weight:800;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.okbtn.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.dk{display:inline-flex;gap:3px;flex-wrap:wrap}
+.dk button.dl,.dk .dl0{font:inherit;font-size:1.5rem;font-weight:900;min-width:40px;height:50px;border-radius:12px;display:inline-grid;place-items:center}
+.dk button.dl{border:2px dashed #c9bfae;background:#fff;cursor:pointer;color:var(--ink)}
+.dk button.dl.on{border-style:solid;border-color:var(--accent2);color:var(--accent2);background:#eef3ff}
+.dk .dl0{color:#8a8578}
+.hintbtn{font:inherit;border:none;background:#fff6d6;border-radius:8px;padding:0 6px;cursor:pointer;font-size:1rem}
+.hinttxt{color:#9a6b00;font-weight:700;font-size:.9rem;margin-left:4px}
+.gapw{font-weight:900;font-size:1.25rem;letter-spacing:.03em}
+.gapw b{display:inline-block;min-width:26px;text-align:center;border-bottom:3px solid #c9bfae;color:var(--accent2)}
 .clockbox{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap}
 svg.clock{flex:none;max-width:170px}
 svg.clock.inter{cursor:grab;touch-action:none}
@@ -224,6 +241,9 @@ function setHands(svg,h,m,ghost){const hh=((h%12)+m/60)*30,mm=m*6;
   if(ghost){svg.querySelector('.gh').setAttribute('transform',`rotate(${hh} 100 100)`);svg.querySelector('.gm').setAttribute('transform',`rotate(${mm} 100 100)`);svg.querySelector('.ghosth').style.display=''}
   else{svg.querySelector('.hh').setAttribute('transform',`rotate(${hh} 100 100)`);svg.querySelector('.mh').setAttribute('transform',`rotate(${mm} 100 100)`)}}
 
+/* ---------- diakritika: co se dá z písmene udělat klepáním ---------- */
+const DIAK={a:"aá",e:"eéě",i:"ií",y:"yý",o:"oó",u:"uúů",c:"cč",d:"dď",n:"nň",r:"rř",s:"sš",t:"tť",z:"zž"};
+
 /* ---------- OBSAH TESTU ---------- */
 // ===== DATABÁZE: STROMY A DOMÁCÍ ZVÍŘATA =====
 const STROMY={listnate:["dub","buk","lípa","javor","bříza","jasan","jírovec (kaštan)","topol","vrba"],jehlicnate:["smrk","borovice","jedle","modřín","tis"]};
@@ -281,13 +301,23 @@ function render(sec,si){
     <div class="baskets">${d.baskets.map(([k,l])=>`<div class="basket zone" data-group="${g}" data-kind="${k}" data-name="${esc(l.replace(/<small>.*<\/small>/,'').replace(/^[^A-Za-zÁ-ž]+/,''))}"><h3>${l}${same?`<span class="cnt" data-n="${cnt[k]}">0 / ${cnt[k]}</span>`:''}</h3></div>`).join('')}</div>`;
   }else if(d.type==='choice'){
     max=d.rows.length;
-    body=`<div class="rows">${d.rows.map(r=>`<div class="row" data-k="choice" data-answer="${esc(r.a)}"><span class="q">${r.q}</span><span class="opts">${r.opts.map(o=>`<button type="button" data-v="${esc(o)}">${o}</button>`).join('')}</span>${mark}</div>`).join('')}</div>`;
+    body=`<div class="rows">${d.rows.map(r=>`<div class="row" data-k="choice" data-answer="${esc(r.a)}"><span class="q">${r.q}${r.hint?` <button type="button" class="hintbtn" data-hint="${esc(r.hint)}">💡</button><span class="hinttxt"></span>`:''}</span><span class="opts">${r.opts.map(o=>`<button type="button" data-v="${esc(o)}">${o}</button>`).join('')}</span>${mark}</div>`).join('')}</div>`;
   }else if(d.type==='yn'){
     max=d.rows.length;
     body=`<div class="rows">${d.rows.map((r,i)=>`<div class="row" data-k="choice" data-answer="${r.a}"><span class="stmt">${i+1}. ${r.q}</span><span class="yn"><button type="button" data-v="ANO">ANO</button><button type="button" data-v="NE">NE</button></span><span class="mark" style="margin-left:6px"></span></div>`).join('')}</div>`;
   }else if(d.type==='odd'){
     max=d.rows.length;
     body=`<div class="rows">${d.rows.map(r=>`<div class="row" data-k="odd"><span class="odd">${r.words.map(w=>`<button type="button" data-odd="${w===r.odd?1:0}">${w}</button>`).join('')}</span>${mark}</div>`).join('')}</div>`;
+  }else if(d.type==='find'){
+    max=d.rows.length;
+    body=`<div class="rows">${d.rows.map(r=>`<div class="row" data-k="find" data-err="${r.err}" data-fix="${esc(r.fix||'')}" data-wrong="${esc(r.err>=0?r.tokens[r.err]:'')}"><span class="words">${r.tokens.map((t,i)=>`<button type="button" class="w" data-i="${i}">${t}</button>`).join('')}</span><button type="button" class="okbtn" data-i="-1">✔ Věta je správně</button>${mark}</div>`).join('')}</div>`;
+  }else if(d.type==='diak'){
+    max=d.rows.length;
+    body=`<div class="rows">${d.rows.map(r=>`<div class="row" data-k="diak" data-answer="${esc(r.target)}"><span class="tiles dk">${[...r.plain].map(ch=>DIAK[ch.toLowerCase()]?`<button type="button" class="dl" data-base="${ch}">${ch}</button>`:`<span class="dl0">${ch}</span>`).join('')}</span>${mark}</div>`).join('')}</div>`;
+  }else if(d.type==='caps'){
+    max=d.rows.length;
+    body=`<div class="rows">${d.rows.map(r=>{const t=r.text.split(' ');const caps=t.map((w,i)=>w[0]!==w[0].toLowerCase()?i:-1).filter(i=>i>=0);
+      return `<div class="row" data-k="caps" data-answer="${caps.join(',')}" data-fix="${esc(r.text)}"><span class="words">${t.map((w,i)=>`<button type="button" class="w cap" data-i="${i}" data-lo="${esc(w.toLowerCase())}" data-up="${esc(w[0].toUpperCase()+w.slice(1).toLowerCase())}">${w.toLowerCase()}</button>`).join('')}</span>${mark}</div>`}).join('')}</div>`;
   }else if(d.type==='clockset'){
     max=d.rows.length;
     body=`<div class="rows">${d.rows.map(r=>`<div class="row" data-k="clock" data-h="${r.h}" data-m="${r.m}" data-ch="12" data-cm="30" data-label="${esc(casSlovy(r.h,r.m))}"><span class="q">Nastav: <b>${casSlovy(r.h,r.m)}</b></span><span class="clockbox">${clockSVG(12,30,true)}<span class="cbtns"><span>Malá ručička <button type="button" data-act="h-">◀</button><button type="button" data-act="h+">▶</button></span><span>Velká ručička <button type="button" data-act="m-">◀</button><button type="button" data-act="m+">▶</button></span></span></span>${mark}</div>`).join('')}</div>`;
@@ -367,8 +397,17 @@ document.addEventListener('click',e=>{
   if(z&&selected&&z.dataset.group===selected.dataset.group){selected.classList.remove('selected');place(selected,z);selected=null;return}
   const b=e.target.closest('.odd button');
   if(b){b.parentNode.querySelectorAll('button').forEach(x=>x!==b&&x.classList.remove('x'));b.classList.toggle('x');if(checked)grade(false);return}
+  const fw=e.target.closest('[data-k="find"] button');
+  if(fw){const r=fw.closest('.row');r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===fw&&!fw.classList.contains('on')));if(checked)grade(false);return}
+  const dl=e.target.closest('button.dl');
+  if(dl){const v=DIAK[dl.dataset.base.toLowerCase()],cur=dl.textContent.toLowerCase(),nx=v[(v.indexOf(cur)+1)%v.length];
+    dl.textContent=dl.dataset.base===dl.dataset.base.toUpperCase()?nx.toUpperCase():nx;dl.classList.toggle('on',nx!==v[0]);if(checked)grade(false);return}
+  const cw=e.target.closest('button.cap');
+  if(cw){cw.classList.toggle('on');cw.textContent=cw.classList.contains('on')?cw.dataset.up:cw.dataset.lo;if(checked)grade(false);return}
+  const hb=e.target.closest('.hintbtn');
+  if(hb){const t=hb.nextElementSibling;t.textContent=t.textContent?'':hb.dataset.hint;return}
   const o=e.target.closest('.opts button, .yn button');
-  if(o){o.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===o));if(checked)grade(false);return}
+  if(o){o.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===o));const gb=o.closest('.row').querySelector('.gapw b');if(gb)gb.textContent=o.dataset.v;if(checked)grade(false);return}
 });
 
 /* ---------- hodnocení ---------- */
@@ -377,6 +416,8 @@ let firstTotal=null;
 function missing(r){const f=document.createElement('span');f.className='fix miss';f.textContent='❔ Tady chybí odpověď – čárkovaně je vyznačená ta správná.';r.appendChild(f)}
 function setRowM(r,ok){setRow(r,ok);const m=r.querySelector('.mark');if(!ok&&r.querySelector('.fix.miss')&&m)m.textContent='❔'}
 function countMissing(){let n=0;
+  document.querySelectorAll('[data-k="find"]').forEach(r=>{if(!r.querySelector('button.on'))n++});
+  document.querySelectorAll('[data-k="caps"]').forEach(r=>{if(!r.querySelector('button.on'))n++});
   document.querySelectorAll('[data-k="choice"]').forEach(r=>{if(!r.querySelector('button.on'))n++});
   document.querySelectorAll('[data-k="odd"]').forEach(r=>{if(!r.querySelector('button.x'))n++});
   document.querySelectorAll('[data-k="seq"] .slot').forEach(s=>{if(!s.querySelector('.chip'))n++});
@@ -395,6 +436,15 @@ function grade(scroll){
         if(!on)missing(r)}
       else if(k==='odd'){const x=r.querySelector('button.x');ok=!!x&&x.dataset.odd==='1';
         if(!ok){r.querySelector('button[data-odd="1"]').classList.add('right')}if(!x)missing(r)}
+      else if(k==='find'){const on=r.querySelector('button.on');ok=!!on&&on.dataset.i===r.dataset.err;
+        r.querySelectorAll('button').forEach(b=>{if(b.dataset.i===r.dataset.err)b.classList.add('right');else if(b===on)b.classList.add('wrong')});
+        if(!on)missing(r);
+        else if(!ok){const f=document.createElement('span');f.className='fix';f.textContent=r.dataset.err==='-1'?'Tahle věta je napsaná správně.':`Chyba je ve slově „${r.dataset.wrong.replace(/[.,!?]$/,'')}“ – správně je „${r.dataset.fix}“.`;r.appendChild(f)}
+        else if(r.dataset.err!=='-1'){const f=document.createElement('span');f.className='fix';f.textContent=`Správně je „${r.dataset.fix}“.`;r.appendChild(f)}}
+      else if(k==='diak'){const w=[...r.querySelectorAll('.dk>*')].map(x=>x.textContent).join('');ok=w===r.dataset.answer;
+        if(!ok){const f=document.createElement('span');f.className='fix';f.textContent='Správně: '+r.dataset.answer;r.appendChild(f)}}
+      else if(k==='caps'){const on=[...r.querySelectorAll('button.on')].map(b=>b.dataset.i).join(',');ok=on===r.dataset.answer;
+        if(!r.querySelector('button.on'))missing(r);else if(!ok){const f=document.createElement('span');f.className='fix';f.textContent='Správně: '+r.dataset.fix;r.appendChild(f)}}
       else if(k==='clock'){ok=(+r.dataset.ch%12)===(+r.dataset.h%12)&&+r.dataset.cm===+r.dataset.m;const svg=r.querySelector('svg.clock');svg.querySelector('.ghosth').style.display='none';
         if(!ok){setHands(svg,+r.dataset.h,+r.dataset.m,true);const f=document.createElement('span');f.className='fix';f.textContent='Správně: '+r.dataset.label+' (zelené čárkované ručičky)';r.appendChild(f)}}
       else if(k==='seq'){const sl=[...r.querySelectorAll('.slot')];ok=sl.every(s=>{const c=s.querySelector('.chip');return c&&c.dataset.value===s.dataset.answer});

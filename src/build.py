@@ -59,16 +59,23 @@ PRVOUKA = {
         INTRO="Tísňová čísla, chodec na silnici, cizí lidé a bezpečí v přírodě."),
 }
 
+CESTINA = {
+    "pravopis": dict(TITLE="Najdi chybu", EMOJI="🔍", COLOR="#ff7a45",
+        INTRO="Hledej chyby ve větách, doplň zapomenuté čárky a háčky, i/y, písmena na konci slov a velká písmena."),
+}
+
 def build_prvouka():
     src = ROOT / "src" / "prvouka"
     tpl = (src / "_sablona.html").read_text(encoding="utf-8")
     base_css = (ROOT / "src" / "spolecne.css").read_text(encoding="utf-8")
-    for slug, meta in PRVOUKA.items():
-        html = tpl.replace("{{BASE_CSS}}", base_css)
+    jobs = [(slug, meta, "prvouka", src / f"{slug}.js") for slug, meta in PRVOUKA.items()]
+    jobs += [(slug, meta, "čeština", ROOT / "src" / "cestina" / f"{slug}.js") for slug, meta in CESTINA.items()]
+    for slug, meta, subj, js in jobs:
+        html = tpl.replace("{{BASE_CSS}}", base_css).replace("{{SUBJ}}", subj)
         for key, val in meta.items():
             html = html.replace("{{%s}}" % key, val)
-        html = html.replace("{{TEST_JS}}", (src / f"{slug}.js").read_text(encoding="utf-8"))
-        out = ROOT / "prvouka" / slug / "index.html"
+        html = html.replace("{{TEST_JS}}", js.read_text(encoding="utf-8"))
+        out = ROOT / ("prvouka" if subj == "prvouka" else "cestina") / slug / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html, encoding="utf-8")
         print("✓", out.relative_to(ROOT))

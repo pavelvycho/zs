@@ -10,6 +10,7 @@ Interaktivní cvičení pro žáky základní školy. Běží přímo v prohlí�
 |---|---|---|---|
 | Český jazyk | Význam slov | 2. třída | [cestina/vyznam-slov](https://pavelvycho.github.io/zs/cestina/vyznam-slov/) |
 | Český jazyk | Slovo, slabika, hláska | 2. třída | [cestina/slovo-slabika-hlaska](https://pavelvycho.github.io/zs/cestina/slovo-slabika-hlaska/) |
+| Český jazyk | Najdi chybu (pravopis) | 2. třída | [cestina/pravopis](https://pavelvycho.github.io/zs/cestina/pravopis/) |
 | Matematika (Hejný) | Sousedé | 1.–3. třída | [matematika/sousede](https://pavelvycho.github.io/zs/matematika/sousede/) |
 | Matematika (Hejný) | Součtové trojúhelníky | 1.–3. třída | [matematika/soucetove-trojuhelniky](https://pavelvycho.github.io/zs/matematika/soucetove-trojuhelniky/) |
 | Matematika (Hejný) | Hadi | 1.–3. třída | [matematika/hadi](https://pavelvycho.github.io/zs/matematika/hadi/) |
@@ -62,7 +63,7 @@ Slova jsou v souboru `cestina/slovo-slabika-hlaska/index.html` v bloku **DATABÁ
 - Obsah podle ŠVP ZŠ J. A. Komenského Přerov-Předmostí pro 2. ročník.
 - Každá úloha má rozklikávací **💡 Vysvětlivku** s učivem.
 - Testy fungují stejně jako testy z češtiny (50 bodů, 🎲 Nový test, číslo testu v adrese).
-- Obsah (databáze slov a otázek) je v `src/prvouka/<téma>.js`. U otázek s nabídkou se hlídá, aby žádná špatná možnost nemohla být také pravdivá.
+- Obsah (databáze slov a otázek) je v `src/prvouka/<téma>.js`. Test *Najdi chybu* používá stejnou šablonu, obsah je v `src/cestina/pravopis.js`. U otázek s nabídkou se hlídá, aby žádná špatná možnost nemohla být také pravdivá.
 
 ## Trenažéry Hejného matematiky
 

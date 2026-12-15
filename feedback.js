@@ -1,7 +1,7 @@
 /* Tlačítko „Nahlásit chybu / námět“ – společné pro všechny stránky.
    Zprávy odesílá služba Web3Forms (https://web3forms.com) na e-mail, ke kterému patří klíč.
    KLÍČ: vlož sem přístupový klíč z Web3Forms (je veřejný, smí být ve stránce). */
-const FEEDBACK_KEY = "SEM_VLOZ_KLIC_Z_WEB3FORMS";
+const FEEDBACK_KEY = "f4f811af-43fe-4215-a349-4b132ad58c22";
 
 (function () {
   const css = `

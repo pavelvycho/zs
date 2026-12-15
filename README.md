@@ -81,7 +81,7 @@ Po úpravě stránky znovu sestavíte příkazem `python3 src/build.py`.
 
 Na každé stránce je vpravo dole tlačítko **✉️ Nahlásit chybu / námět**. Zpráva se odešle e-mailem přes službu [Web3Forms](https://web3forms.com) – automaticky s názvem stránky, adresou a číslem testu.
 
-Nastavení: na web3forms.com vytvořit přístupový klíč (Access Key) pro svůj e-mail a vložit ho do souboru `feedback.js` místo `SEM_VLOZ_KLIC_Z_WEB3FORMS`. Klíč je veřejný a smí být ve stránce – e-mailová adresa v ní vidět není.
+Klíč (Access Key) z web3forms.com je v souboru `feedback.js` v proměnné `FEEDBACK_KEY`. Klíč je veřejný a smí být ve stránce – e-mailová adresa v ní vidět není.
 
 ## Struktura
 

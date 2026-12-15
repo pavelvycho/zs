@@ -15,6 +15,8 @@ Interaktivní cvičení pro žáky základní školy. Běží přímo v prohlí�
 | Matematika (Hejný) | Součtové trojúhelníky | 1.–3. třída | [matematika/soucetove-trojuhelniky](https://pavelvycho.github.io/zs/matematika/soucetove-trojuhelniky/) |
 | Matematika (Hejný) | Hadi | 1.–3. třída | [matematika/hadi](https://pavelvycho.github.io/zs/matematika/hadi/) |
 | Matematika (Hejný) | Autobus | 1.–3. třída | [matematika/autobus](https://pavelvycho.github.io/zs/matematika/autobus/) |
+| Matematika (Hejný) | Krokování | 1.–3. třída | [matematika/krokovani](https://pavelvycho.github.io/zs/matematika/krokovani/) |
+| Matematika (Hejný) | Pavučiny | 2.–3. třída | [matematika/pavuciny](https://pavelvycho.github.io/zs/matematika/pavuciny/) |
 | Prvouka | Ovoce a zelenina | 2. třída | [prvouka/ovoce-zelenina](https://pavelvycho.github.io/zs/prvouka/ovoce-zelenina/) |
 | Prvouka | Zvířata v zimě | 2. třída | [prvouka/zvirata-v-zime](https://pavelvycho.github.io/zs/prvouka/zvirata-v-zime/) |
 | Prvouka | Čas a kalendář | 2. třída | [prvouka/cas-kalendar](https://pavelvycho.github.io/zs/prvouka/cas-kalendar/) |
@@ -74,6 +76,12 @@ Slova jsou v souboru `cestina/slovo-slabika-hlaska/index.html` v bloku **DATABÁ
 
 Zdroje trenažérů jsou ve složce `src/matematika/` (společná šablona `_sablona.html` + generátor `<prostředí>.js` + styl `<prostředí>.css`).
 Po úpravě stránky znovu sestavíte příkazem `python3 src/build.py`.
+
+## Nahlásit chybu / námět
+
+Na každé stránce je vpravo dole tlačítko **✉️ Nahlásit chybu / námět**. Zpráva se odešle e-mailem přes službu [Web3Forms](https://web3forms.com) – automaticky s názvem stránky, adresou a číslem testu.
+
+Nastavení: na web3forms.com vytvořit přístupový klíč (Access Key) pro svůj e-mail a vložit ho do souboru `feedback.js` místo `SEM_VLOZ_KLIC_Z_WEB3FORMS`. Klíč je veřejný a smí být ve stránce – e-mailová adresa v ní vidět není.
 
 ## Struktura
 

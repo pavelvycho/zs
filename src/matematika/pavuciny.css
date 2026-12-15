@@ -1,0 +1,7 @@
+.web{position:relative;width:340px;height:300px;margin:0 auto}
+.web svg{position:absolute;inset:0}
+.node{position:absolute;transform:translate(-50%,-50%)}
+.node .num{border-radius:50%;width:58px;height:58px}
+.legend{display:flex;justify-content:center;gap:16px;margin-top:8px;font-weight:900}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg b{display:inline-block;width:26px;height:6px;border-radius:3px}

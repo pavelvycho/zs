@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pavučiny – Hejného matematika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f7ff;--card:#fff;--ink:#23283a;--muted:#687089;--line:#dde5f2;--c:#2d9cdb;
+  --ok:#21a366;--okbg:#e6f7ee;--bad:#e5484d;--badbg:#fdeceb;--given:#eef3fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:20px;line-height:1.45}
+.wrap{max-width:900px;margin:0 auto;padding:22px 16px 120px}
+.back{display:inline-block;color:var(--muted);font-weight:700;text-decoration:none;margin-bottom:6px}
+header{text-align:center;margin-bottom:16px}
+header h1{font-size:2.1rem;font-weight:900;margin:.1em 0}
+header p{margin:0;color:var(--muted);font-size:1rem}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin:16px 0}
+.levels{display:flex;gap:6px;background:#fff;padding:5px;border-radius:14px;border:2px solid var(--line)}
+.levels button{font:inherit;font-weight:800;font-size:.95rem;border:none;background:transparent;padding:6px 12px;border-radius:10px;cursor:pointer;color:var(--muted)}
+.levels button.on{background:var(--c);color:#fff}
+.stats{display:flex;gap:8px}
+.stat{background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 12px;font-weight:800;font-size:.95rem;text-align:center}
+.stat b{display:block;font-size:1.3rem;color:var(--c);line-height:1.1}
+.card{background:var(--card);border-radius:24px;padding:24px 20px;border-top:8px solid var(--c);box-shadow:0 2px 0 var(--line),0 8px 24px rgba(30,50,90,.07);min-height:260px}
+.zadani{font-weight:800;margin:0 0 18px;text-align:center}
+.zadani .hl{display:inline-block;background:var(--c);color:#fff;border-radius:10px;padding:0 10px}
+.num{font:inherit;font-weight:900;font-size:1.35rem;width:62px;height:54px;text-align:center;border-radius:14px;display:inline-grid;place-items:center;vertical-align:middle}
+span.num{background:var(--given);border:2px solid var(--line)}
+input.num{border:3px dashed #a9b7d0;background:#fff;color:#2457d6;outline:none;padding:0}
+input.num:focus{border-style:solid;border-color:var(--c)}
+input.num.ok{border:3px solid var(--ok);background:var(--okbg);color:var(--ok)}
+input.num.bad{border:3px solid var(--bad);background:var(--badbg);color:var(--bad)}
+input.num.small{width:50px;height:40px;font-size:1.1rem;border-radius:10px}
+.msg{min-height:34px;text-align:center;font-weight:800;margin-top:18px;font-size:1.1rem}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.info{color:var(--muted)}
+.help{margin-top:16px;background:#fff;border-radius:18px;border:2px solid var(--line);padding:4px 18px}
+.help summary{cursor:pointer;font-weight:800;padding:10px 0}
+.help p,.help li{color:var(--muted);font-size:1rem}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(242,247,255,.94);backdrop-filter:blur(6px);border-top:2px solid var(--line);padding:12px 16px;display:flex;gap:10px;justify-content:center;z-index:50}
+.btn{font:inherit;font-weight:900;font-size:1.05rem;padding:12px 24px;border-radius:16px;border:none;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.btn.main{background:var(--c);color:#fff}
+.btn.soft{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.confetti{position:fixed;top:-20px;font-size:26px;pointer-events:none;z-index:300;animation:fall 1.6s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@media (max-width:600px){body{font-size:18px}.num{width:52px;height:48px;font-size:1.2rem}}
+.web{position:relative;width:340px;height:300px;margin:0 auto}
+.web svg{position:absolute;inset:0}
+.node{position:absolute;transform:translate(-50%,-50%)}
+.node .num{border-radius:50%;width:58px;height:58px}
+.legend{display:flex;justify-content:center;gap:16px;margin-top:8px;font-weight:900}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg b{display:inline-block;width:26px;height:6px;border-radius:3px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="../../">← Všechna cvičení</a>
+  <div style="font-size:2.4rem">🕸️</div>
+  <h1>Pavučiny</h1>
+  <p>Kroužky spojují barevné šipky. Šipka vede k většímu číslu a říká, o kolik je větší.</p>
+</header>
+
+<div class="top">
+  <div class="levels" id="levels">
+    <button data-l="20" class="on">⭐ do 20</button>
+    <button data-l="50">⭐⭐ do 50</button>
+    <button data-l="100">⭐⭐⭐ do 100</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sOk">0</b>správně</div>
+    <div class="stat"><b id="sAll">0</b>úloh</div>
+    <div class="stat"><b id="sStreak">0</b>🔥 v řadě</div>
+  </div>
+</div>
+
+<div class="card">
+  <div id="task"></div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<details class="help"><summary>❓ Jak na to</summary><p>Šipka <b>+3</b> znamená: číslo, kam šipka míří, je o 3 <b>větší</b> než číslo, odkud vychází. Šipky stejné barvy znamenají stejné číslo.</p>
+<ul><li>Začni u kroužku, který už má číslo.</li>
+<li>Jdeš <b>po šipce</b>? Přičítej. Jdeš <b>proti šipce</b>? Odčítej.</li></ul></details>
+</div>
+
+<div class="bar">
+  <button class="btn soft" id="next">➜ Další úloha</button>
+  <button class="btn main" id="check">✔ Zkontrolovat</button>
+</div>
+
+<script>
+/* ---------- společný základ trenažérů ---------- */
+const $=s=>document.querySelector(s);
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cell=(v,hidden,cls='')=>hidden?`<input class="num ${cls}" inputmode="numeric" autocomplete="off" maxlength="3" data-ans="${v}">`:`<span class="num ${cls}">${v}</span>`;
+
+/* Řešitelnost: rovnice tvaru Σ koef·x = k. Opakovaně dopočítává rovnice
+   s jedinou neznámou. Vrací true, když jde dopočítat všechno. */
+function solvable(n,eqs,known){
+  const K=new Set(known);let changed=true;
+  while(changed){changed=false;
+    for(const e of eqs){const un=e.t.filter(([i])=>!K.has(i));if(un.length===1){K.add(un[0][0]);changed=true}}}
+  return K.size===n;
+}
+/* vybere skrytá políčka tak, aby úloha šla jednoznačně dopočítat */
+function pickHidden(n,eqs,hideCount,allowed){
+  allowed=allowed||[...Array(n).keys()];
+  for(let t=0;t<400;t++){
+    const hid=new Set(shuffle(allowed).slice(0,hideCount));
+    const known=[...Array(n).keys()].filter(i=>!hid.has(i));
+    if(solvable(n,eqs,known)) return hid;
+  }
+  return null;
+}
+
+const S={L:20,ok:0,all:0,streak:0,checked:false};
+try{const l=+localStorage.getItem('hejny-level');if([20,50,100].includes(l))S.L=l}catch(e){}
+function setLevel(l){S.L=l;document.querySelectorAll('#levels button').forEach(b=>b.classList.toggle('on',+b.dataset.l===l));try{localStorage.setItem('hejny-level',l)}catch(e){}}
+function msg(t,c){const m=$('#msg');m.textContent=t;m.className='msg '+(c||'')}
+function stats(){$('#sOk').textContent=S.ok;$('#sAll').textContent=S.all;$('#sStreak').textContent=S.streak}
+function newTask(){
+  let g=null;for(let i=0;i<50&&!g;i++)g=GEN(S.L);
+  $('#task').innerHTML=g;S.checked=false;msg('Vyplň prázdná okénka.','info');
+  const f=document.querySelector('#task input');if(f&&window.matchMedia&&matchMedia('(pointer:fine)').matches)f.focus();
+}
+function confetti(){const e=['🎉','⭐','✨','🎈','🌟'];for(let i=0;i<14;i++){const s=document.createElement('span');s.className='confetti';s.textContent=e[i%e.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
+function check(){
+  const ins=[...document.querySelectorAll('#task input[data-ans]')];
+  if(ins.some(i=>i.value.trim()==='')){msg('Ještě nejsou vyplněná všechna okénka. ✏️','info');return}
+  let bad=0;
+  ins.forEach(i=>{const ok=i.value.trim()===i.dataset.ans;i.classList.toggle('ok',ok);i.classList.toggle('bad',!ok);if(!ok)bad++});
+  if(!S.checked){S.all++;if(!bad){S.ok++;S.streak++}else S.streak=0;S.checked=true;stats()}
+  if(!bad){msg(['Výborně! 🎉','Super, správně! ⭐','Paráda! 👏','Přesně tak! 🌟'][rint(0,3)],'ok');confetti()}
+  else msg(bad===1?'Jedno číslo nesedí – oprav červené okénko.':`${bad} čísla nesedí – oprav červená okénka.`,'bad');
+}
+document.addEventListener('input',e=>{if(e.target.matches('input.num')){e.target.value=e.target.value.replace(/[^0-9]/g,'');e.target.classList.remove('ok','bad')}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const ins=[...document.querySelectorAll('#task input')];const i=ins.indexOf(document.activeElement);const nx=ins.slice(i+1).find(x=>!x.value);if(nx)nx.focus();else check()}});
+$('#levels').onclick=e=>{const b=e.target.closest('button');if(b){setLevel(+b.dataset.l);newTask()}};
+$('#check').onclick=check;$('#next').onclick=newTask;
+
+/* ---------- generátor tohoto prostředí ---------- */
+// PAVUČINY: šipka vede od menšího čísla k většímu; každá barva šipky znamená stejné +číslo
+function GEN(L){
+  const n=L===20?5:6, kmax=L===20?5:L===50?10:20, nc=L===20?2:3;
+  const ks=[];while(ks.length<nc){const k=rint(1,kmax);if(!ks.includes(k))ks.push(k)}
+  const v=[rint(0,L)], E=[];
+  for(let i=1;i<n;i++){let ok=false;
+    for(let t=0;t<60&&!ok;t++){const j=rint(0,i-1),c=rint(0,nc-1),sg=Math.random()<.5?1:-1,x=v[j]+sg*ks[c];
+      if(x>=0&&x<=L&&!v.includes(x)){v.push(x);E.push(sg>0?[j,i,c]:[i,j,c]);ok=true}}
+    if(!ok) return null}
+  // pár šipek navíc, kde rozdíl náhodou sedí na některou barvu
+  const has=(a,b)=>E.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));let extra=0;
+  for(let a=0;a<n&&extra<1;a++)for(let b=0;b<n&&extra<1;b++){if(a===b||has(a,b))continue;const c=ks.indexOf(v[b]-v[a]);if(c>=0&&Math.random()<.6){E.push([a,b,c]);extra++}}
+  const used=[...new Set(E.map(e=>e[2]))].sort();
+  const given=new Set(shuffle([...Array(n).keys()]).slice(0,L===20?rint(1,2):1));
+  // rozmístění na kruhu
+  const W=340,H=300,cx=170,cy=150,R=116;
+  // vyber rozmístění s nejmenším křížením šipek a bez šipek těsně kolem cizích kroužků
+  const cross=(a,b,c,d)=>{const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
+  const segDist=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+  let P=null,best=1e9;
+  for(let t=0;t<120;t++){const order=shuffle([...Array(n).keys()]),Q=[];
+    order.forEach((node,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;Q[node]=[cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+    let sc=0;
+    for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const [a,b]=E[i],[c,d]=E[j];if(a===c||a===d||b===c||b===d)continue;if(cross(Q[a],Q[b],Q[c],Q[d]))sc+=10}
+    E.forEach(([a,b])=>{for(let k=0;k<n;k++)if(k!==a&&k!==b&&segDist(Q[k],Q[a],Q[b])<36)sc+=25});
+    if(sc<best){best=sc;P=Q}if(best===0)break}
+  const COL=['#e5484d','#2d9cdb','#21a366'];
+  let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${COL.map((c,i)=>`<marker id="ah${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('')}</defs>`;
+  E.forEach(([a,b,c])=>{const [x1,y1]=P[a],[x2,y2]=P[b],dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy),r=32;
+    const sx=x1+dx/d*r,sy=y1+dy/d*r,ex=x2-dx/d*r,ey=y2-dy/d*r,mx=(sx+ex)/2-dy/d*15,my=(sy+ey)/2+dx/d*15;
+    svg+=`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${COL[c]}" stroke-width="4" marker-end="url(#ah${c})"/>`;
+    svg+=`<text x="${mx}" y="${my+5}" text-anchor="middle" font-size="15" font-weight="900" fill="${COL[c]}" stroke="#fff" stroke-width="4" paint-order="stroke" font-family="Nunito,sans-serif">+${ks[c]}</text>`});
+  svg+='</svg>';
+  const nodes=v.map((x,i)=>`<div class="node" style="left:${P[i][0]}px;top:${P[i][1]}px">${cell(x,!given.has(i))}</div>`).join('');
+  const legend=used.map(c=>`<span class="lg"><b style="background:${COL[c]}"></b>+${ks[c]}</span>`).join('');
+  return `<p class="zadani">Doplň čísla do kroužků. Šipka vede od menšího čísla k většímu.</p>
+  <div class="web">${svg}${nodes}</div><div class="legend">${legend}</div>`;
+}
+
+
+setLevel(S.L);stats();newTask();
+</script>
+<script src="../../feedback.js"></script>
+</body>
+</html>

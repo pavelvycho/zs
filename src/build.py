@@ -40,6 +40,21 @@ PROSTREDI = {
 <li>Na konečné E vystoupí všichni, kdo přijeli z D.</li>
 <li>Chybějící číslo dopočítej odčítáním: jelo 8, jede dál 10, nikdo nevystoupil → nastoupili 2.</li></ul>""",
     ),
+    "krokovani": dict(
+        TITLE="Krokování", EMOJI="🧒", COLOR="#9b51e0",
+        INTRO="Panáček chodí po číselné ose. Zelená šipka je krok vpřed, červená krok vzad.",
+        HELP="""<p><b>→</b> je jeden krok vpřed – číslo se zvětší o 1. <b>←</b> je jeden krok vzad – číslo se zmenší o 1. Svislá čára │ jen odděluje skupiny kroků.</p>
+<ul><li><b>Kde skončíš?</b> Začni na začátku a projdi všechny kroky.</li>
+<li><b>Kde jsi začal?</b> Jdi od konce pozpátku – kroky vpřed udělej vzad a naopak.</li>
+<li><b>Kolik šipek chybí?</b> Spočítej, kde jsi bez chybějících šipek, a kolik kroků zbývá do konce.</li></ul>""",
+    ),
+    "pavuciny": dict(
+        TITLE="Pavučiny", EMOJI="🕸️", COLOR="#2d9cdb",
+        INTRO="Kroužky spojují barevné šipky. Šipka vede k většímu číslu a říká, o kolik je větší.",
+        HELP="""<p>Šipka <b>+3</b> znamená: číslo, kam šipka míří, je o 3 <b>větší</b> než číslo, odkud vychází. Šipky stejné barvy znamenají stejné číslo.</p>
+<ul><li>Začni u kroužku, který už má číslo.</li>
+<li>Jdeš <b>po šipce</b>? Přičítej. Jdeš <b>proti šipce</b>? Odčítej.</li></ul>""",
+    ),
 }
 
 PRVOUKA = {

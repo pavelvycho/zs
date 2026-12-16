@@ -31,9 +31,16 @@ function GEN(L){
   while(t<300&&(d===0||Math.abs(d)>5||(type===1&&!(d>0?L1:R1).includes(Math.abs(d)-1))));
   if(t>=300) return null;
   const ans=ZV[Math.abs(d)-1][0], q='<span class="zv add">?</span>';
+  const k=Math.abs(d)-1, add=`<span class="zv new">${ZV[k][2]}<small>${ZV[k][0]}</small></span>`;
+  const po=(l,r)=>`<div class="po"><p>Teď jsou obě družstva stejně silná:</p><div class="eqb">${l}<span class="eq">=</span>${r}</div></div>`;
   if(type===0)
     return `<p class="zadani">Které zvířátko má přijít <b>slabšímu družstvu</b> na pomoc, aby byla obě družstva stejně silná?</p>${legend}
-    <div class="eqb">${d<0?team(L1,q):team(L1)}<span class="eq">=</span>${d>0?team(R1,q):team(R1)}</div>${picks(ans,'Na pomoc přijde:')}`;
+    <div class="eqb">${d<0?team(L1,q):team(L1)}<span class="eq">=</span>${d>0?team(R1,q):team(R1)}</div>${picks(ans,'Na pomoc přijde:')}
+    ${po(d<0?team(L1,add):team(L1),d>0?team(R1,add):team(R1))}`;
+  const strong=d>0?L1:R1, j=strong.indexOf(k), rest=strong.filter((_,x)=>x!==j);
+  const gone=`<span class="zv gone">${ZV[k][2]}<small>${ZV[k][0]}</small></span>`;
+  const tS=`<span class="team">${rest.map(i=>zvire(i)).join('')}${gone}</span>`;
   return `<p class="zadani">Které zvířátko má ze <b>silnějšího družstva odejít</b>, aby byla obě družstva stejně silná?</p>${legend}
-  <div class="eqb">${team(L1)}<span class="eq">=</span>${team(R1)}</div>${picks(ans,'Odejít má:')}`;
+  <div class="eqb">${team(L1)}<span class="eq">=</span>${team(R1)}</div>${picks(ans,'Odejít má:')}
+  ${po(d>0?tS:team(L1),d>0?team(R1):tS)}`;
 }

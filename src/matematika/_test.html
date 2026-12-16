@@ -131,13 +131,13 @@ function build(sd,l){
   Math.random=RND;$('#result').classList.remove('show');window.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.show');if(!b)return;
-  b.closest('.task').querySelectorAll('input.num.bad').forEach(i=>{i.value=i.dataset.ans;i.classList.remove('bad');i.classList.add('shown')})});
+  b.closest('.task').querySelectorAll('input.num.bad').forEach(i=>{i.value=i.dataset.ans;i.classList.remove('bad');i.classList.add('shown')});b.closest('.task').querySelectorAll('.po').forEach(e=>e.classList.add('show'))});
 document.addEventListener('input',e=>{if(e.target.matches('input.num')){e.target.value=e.target.value.replace(/[^0-9]/g,'');e.target.classList.remove('ok','bad','shown')}});
 function grade(){
   let tot=0,max=0;
   document.querySelectorAll('.task').forEach(t=>{let ok=0;const ins=[...t.querySelectorAll('input[data-ans]')];
     ins.forEach(i=>{if(i.classList.contains('shown'))return;const g=i.value.trim()===i.dataset.ans;i.classList.toggle('ok',g);i.classList.toggle('bad',!g);if(g)ok++});
-    const p=t.querySelector('.pts');p.textContent=`${ok} / ${ins.length}`;p.classList.toggle('done',ok===ins.length);
+    const p=t.querySelector('.pts');p.textContent=`${ok} / ${ins.length}`;p.classList.toggle('done',ok===ins.length);if(ins.every(i=>i.classList.contains('ok')||i.classList.contains('shown')))t.querySelectorAll('.po').forEach(e=>e.classList.add('show'));
     t.classList.toggle('wrong',ok<ins.length);tot+=ok;max+=ins.length});
   if(first===null)first=tot;
   const p=first/max,g=p>=.9?1:p>=.74?2:p>=.52?3:p>=.3?4:5;

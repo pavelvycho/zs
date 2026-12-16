@@ -21,3 +21,11 @@ input.num.wide::placeholder{text-align:center;color:#a9b7d0}
 .ladder .lrow .zv small{display:inline;font-size:.85rem;min-width:44px}
 .ladder .lup,.ladder .ldown{font-size:.75rem;font-weight:800;color:var(--muted)}
 .help .ladder{margin:8px auto}
+.po{display:none;margin-top:14px;text-align:center}
+.po.show{display:block;animation:poIn .4s ease}
+.po p{margin:0 0 6px;font-weight:800;color:var(--ok,#1a9e5c)}
+.po .eqb{border-color:var(--ok,#1a9e5c)}
+.zv.new{background:#e3f7ec;border-radius:8px}
+.zv.gone{opacity:.35;text-decoration:line-through;position:relative}
+.zv.gone::after{content:"";position:absolute;left:4px;right:4px;top:18px;border-top:3px solid #e5484d;transform:rotate(-20deg)}
+@keyframes poIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1}}

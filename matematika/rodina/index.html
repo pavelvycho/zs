@@ -147,7 +147,7 @@ function check(){
   let bad=0;
   ins.forEach(i=>{const ok=i.value.trim()===i.dataset.ans;i.classList.toggle('ok',ok);i.classList.toggle('bad',!ok);if(!ok)bad++});
   if(!S.checked){S.all++;if(!bad){S.ok++;S.streak++}else S.streak=0;S.checked=true;stats()}
-  if(!bad){msg(['Výborně! 🎉','Super, správně! ⭐','Paráda! 👏','Přesně tak! 🌟'][rint(0,3)],'ok');confetti()}
+  if(!bad){document.querySelectorAll('#task .po').forEach(e=>e.classList.add('show'));msg(['Výborně! 🎉','Super, správně! ⭐','Paráda! 👏','Přesně tak! 🌟'][rint(0,3)],'ok');confetti()}
   else msg(bad===1?'Jedno okénko nesedí – oprav to červené.':`${bad} okénka nesedí – oprav ta červená.`,'bad');
 }
 document.addEventListener('input',e=>{if(e.target.matches('input.num')){e.target.value=e.target.value.replace(/[^0-9]/g,'');e.target.classList.remove('ok','bad')}});

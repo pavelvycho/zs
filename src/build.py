@@ -57,10 +57,10 @@ PROSTREDI = {
     ),
     "deda-leson": dict(
         TITLE="Děda Lesoň", EMOJI="🐐", COLOR="#9b51e0",
-        INTRO="Zvířátka dědy Lesoně se přetahují. Kdo je silnější a kdo musí přiběhnout na pomoc?",
-        HELP="""<p>Síla zvířátek se počítá v myškách:</p>
-<ul><li>🐭 <b>myš</b> = 1</li><li>🐱 <b>kočka</b> = 2 myšky</li><li>🪿 <b>husa</b> = kočka + myš = 3</li><li>🐶 <b>pes</b> = 2 kočky = 4</li><li>🐐 <b>koza</b> = husa + kočka = 5</li></ul>
-<p>Sečti sílu každého družstva. Rozdíl ukáže, kolik myšek (nebo které zvířátko) musí přiběhnout slabšímu družstvu na pomoc – nebo které zvířátko má ze silnějšího družstva odejít.</p>""",
+        INTRO="Zvířátka dědy Lesoně se přetahují. Kdo má přijít na pomoc a kdo má odejít, aby byla družstva stejně silná?",
+        HELP="""<p>Jak silná jsou zvířátka (jako v pracovním sešitě):</p>
+<ul><li><b>kočka</b> je stejně silná jako <b>dvě myši</b>,</li><li><b>husa</b> jako <b>kočka a myš</b>,</li><li><b>pes</b> jako <b>dvě kočky</b>,</li><li><b>koza</b> jako <b>husa a kočka</b>.</li></ul>
+<p>Zvířátka můžeš nahrazovat slabšími, až jsou obě družstva z myší – pak je snadno porovnáš. Na úrovni ⭐ jsou vztahy nakreslené nad úlohou.</p>""",
     ),
 }
 

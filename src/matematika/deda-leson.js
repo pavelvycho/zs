@@ -1,38 +1,35 @@
-// DĚDA LESOŇ: zvířátka se přetahují; síla se měří v myškách
-// myš 1, kočka 2 (= 2 myši), husa 3 (= kočka + myš), pes 4 (= 2 kočky), koza 5 (= husa + kočka)
-const ZV=[["🐭","myš",1],["🐱","kočka",2],["🪿","husa",3],["🐶","pes",4],["🐐","koza",5]];
-const zvire=(z,cls='')=>`<span class="zv ${cls}"><span class="em">${z[0]}</span><small>${z[1]}</small></span>`;
-const team=t=>`<span class="team">${t.map(i=>zvire(ZV[i])).join('')}</span>`;
-const sila=t=>t.reduce((s,i)=>s+ZV[i][2],0);
+// DĚDA LESOŇ (jako v učebnici): zvířátka jsou symboly, děti pracují bez čísel.
+// Síly (jen pro výpočet, dětem se neukazují): myš 1, kočka 2, husa 3, pes 4, koza 5
+// Vztahy z učebnice: kočka = myš + myš, husa = kočka + myš, pes = kočka + kočka, koza = husa + kočka
+const SVG=(inner)=>`<svg viewBox="0 0 44 36" width="44" height="36" fill="none" stroke="#2b2a35" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const ZV=[
+ ["myš",1,SVG('<path d="M5 30 L36 30 L36 13 Z"/><circle cx="31" cy="13" r="6.5" fill="#fff"/>')],
+ ["kočka",2,SVG('<circle cx="22" cy="21" r="11" fill="#fff"/><path d="M14 13 L16 5 L20 11 M24 11 L28 5 L30 13"/>')],
+ ["husa",3,SVG('<path d="M6 19 L31 19 M24 12 L31 19 L24 26 M33 8 L33 30"/>')],
+ ["pes",4,SVG('<rect x="6" y="13" width="31" height="18" fill="#fff"/><path d="M25 13 L28 6 L31 13 L34 6 L37 13"/>')],
+ ["koza",5,SVG('<path d="M6 31 C9 17 18 8 34 6 M13 32 C16 20 24 12 38 11"/>')]
+];
+const zvire=(i)=>`<span class="zv" title="${ZV[i][0]}">${ZV[i][2]}<small>${ZV[i][0]}</small></span>`;
+const team=(t,extra='')=>`<span class="team">${t.map(i=>zvire(i)).join('')}${extra}</span>`;
+const sila=t=>t.reduce((s,i)=>s+ZV[i][1],0);
 function randTeam(a,b){return Array.from({length:rint(a,b)},()=>rint(0,4)).sort((x,y)=>x-y)}
 function pickAnimal(btn){const box=btn.closest('.lesC'),inp=box.querySelector('input');inp.value=btn.dataset.e;inp.classList.remove('ok','bad');
   box.querySelectorAll('.pick').forEach(b=>b.classList.toggle('on',b===btn))}
+const picks=(ans,label)=>`<div class="lesC"><div class="picks">${ZV.map((z,i)=>`<button type="button" class="pick" data-e="${z[0]}" onclick="pickAnimal(this)">${zvire(i)}</button>`).join('')}</div>
+  <span class="u">${label}</span><input class="num wide" readonly data-ans="${ans}" placeholder="?"></div>`;
+const LEGEND=`<div class="leg">${[[1,[0,0]],[2,[1,0]],[3,[1,1]],[4,[2,1]]].map(([a,t])=>`<span class="rel">${zvire(a)}<b>=</b>${t.map(i=>zvire(i)).join('')}</span>`).join('')}</div>`;
 function GEN(L){
-  const [a,b]=L===20?[2,3]:L===50?[3,4]:[4,6];
-  const legend=L===20?`<div class="leg">${ZV.map(z=>`${z[0]} ${z[1]} = <b>${z[2]}</b>`).join(' · ')} <span class="u">(síla v myškách)</span></div>`
-    :L===50?`<div class="leg">🐱 = 🐭🐭 · 🪿 = 🐱🐭 · 🐶 = 🐱🐱 · 🐐 = 🪿🐱</div>`:'';
-  const type=rint(0,3);
-  if(type===0){const t=randTeam(a,b);
-    return `<p class="zadani">Jak silné je družstvo? Kolik myšek by ho přetáhlo nastejno?</p>${legend}
-    <div class="lesA">${team(t)}<span class="eq">=</span>${cell(sila(t),true)}<span class="u">myšek</span></div>`}
-  let L1,R1,d;
-  let t=0;
+  const [a,b]=L===20?[1,3]:L===50?[2,4]:[3,5];
+  const legend=L===20?LEGEND:'';
+  const type=rint(0,1);           // 0 = kdo přijde na pomoc slabšímu, 1 = kdo odejde ze silnějšího
+  let L1,R1,d,t=0;
   do{L1=randTeam(a,b);R1=randTeam(a,b);d=sila(L1)-sila(R1);t++}
-  while(t<200&&(d===0||(type>=2&&Math.abs(d)>5)||(type===3&&!(d>0?L1:R1).includes(Math.abs(d)-1))));
-  if(t>=200) return null;
-  if(type===3){const silnejsi=d>0?'levého':'pravého',ans=ZV[Math.abs(d)-1];
-    return `<p class="zadani">Které zvířátko má ze <b>silnějšího</b> (${silnejsi}) družstva odejít, aby byla síla stejná?</p>${legend}
-    <div class="lesB">${team(L1)}<span class="rope">🪢</span>${team(R1)}</div>
-    <div class="lesC"><div class="picks">${ZV.map(z=>`<button type="button" class="pick" data-e="${z[1]}" onclick="pickAnimal(this)">${zvire(z)}</button>`).join('')}</div>
-    <span class="u">Má odejít:</span><input class="num wide" readonly data-ans="${ans[1]}" placeholder="?"></div>`}
-  const slabsi=d>0?'pravé':'levé';
-  if(type===1)
-    return `<p class="zadani">Které družstvo je slabší? Kolik myšek musí přiběhnout na pomoc slabšímu družstvu, aby byla síla stejná?</p>${legend}
-    <div class="lesB">${team(L1)}<span class="rope">🪢</span>${team(R1)}</div>
-    <div class="lesA"><span class="u">Slabšímu družstvu musí pomoct</span>${cell(Math.abs(d),true)}<span class="u">myšek</span></div>`;
-  const ans=ZV[Math.abs(d)-1];
-  return `<p class="zadani">Které zvířátko musí přiběhnout na pomoc <b>${slabsi}mu</b> družstvu, aby byla síla stejná?</p>${legend}
-  <div class="lesB">${d<0?`<span class="team">${L1.map(i=>zvire(ZV[i])).join('')}<span class="zv add">?</span></span>`:team(L1)}<span class="rope">🪢</span>${d>0?`<span class="team">${R1.map(i=>zvire(ZV[i])).join('')}<span class="zv add">?</span></span>`:team(R1)}</div>
-  <div class="lesC"><div class="picks">${ZV.map(z=>`<button type="button" class="pick" data-e="${z[1]}" onclick="pickAnimal(this)">${zvire(z)}</button>`).join('')}</div>
-  <span class="u">Tvoje volba:</span><input class="num wide" readonly data-ans="${ans[1]}" placeholder="?"></div>`;
+  while(t<300&&(d===0||Math.abs(d)>5||(type===1&&!(d>0?L1:R1).includes(Math.abs(d)-1))));
+  if(t>=300) return null;
+  const ans=ZV[Math.abs(d)-1][0], q='<span class="zv add">?</span>';
+  if(type===0)
+    return `<p class="zadani">Které zvířátko má přijít <b>slabšímu družstvu</b> na pomoc, aby byla obě družstva stejně silná?</p>${legend}
+    <div class="eqb">${d<0?team(L1,q):team(L1)}<span class="eq">=</span>${d>0?team(R1,q):team(R1)}</div>${picks(ans,'Na pomoc přijde:')}`;
+  return `<p class="zadani">Které zvířátko má ze <b>silnějšího družstva odejít</b>, aby byla obě družstva stejně silná?</p>${legend}
+  <div class="eqb">${team(L1)}<span class="eq">=</span>${team(R1)}</div>${picks(ans,'Odejít má:')}`;
 }

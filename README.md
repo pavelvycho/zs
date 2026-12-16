@@ -18,6 +18,7 @@ Interaktivní cvičení pro žáky základní školy. Běží přímo v prohlí�
 | Matematika (Hejný) | Krokování | 1.–3. třída | [matematika/krokovani](https://pavelvycho.github.io/zs/matematika/krokovani/) |
 | Matematika (Hejný) | Pavučiny | 2.–3. třída | [matematika/pavuciny](https://pavelvycho.github.io/zs/matematika/pavuciny/) |
 | Matematika (Hejný) | Děda Lesoň | 1.–3. třída | [matematika/deda-leson](https://pavelvycho.github.io/zs/matematika/deda-leson/) |
+| Matematika (Hejný) | Rodina | 2. třída | [matematika/rodina](https://pavelvycho.github.io/zs/matematika/rodina/) |
 | Matematika (Hejný) | Smíšený test | 2. třída | [matematika/smiseny-test](https://pavelvycho.github.io/zs/matematika/smiseny-test/) |
 | Prvouka | Ovoce a zelenina | 2. třída | [prvouka/ovoce-zelenina](https://pavelvycho.github.io/zs/prvouka/ovoce-zelenina/) |
 | Prvouka | Zvířata v zimě | 2. třída | [prvouka/zvirata-v-zime](https://pavelvycho.github.io/zs/prvouka/zvirata-v-zime/) |

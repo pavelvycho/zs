@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rodina – Hejného matematika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f7ff;--card:#fff;--ink:#23283a;--muted:#687089;--line:#dde5f2;--c:#e5484d;
+  --ok:#21a366;--okbg:#e6f7ee;--bad:#e5484d;--badbg:#fdeceb;--given:#eef3fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:20px;line-height:1.45}
+.wrap{max-width:900px;margin:0 auto;padding:22px 16px 120px}
+.back{display:inline-block;color:var(--muted);font-weight:700;text-decoration:none;margin-bottom:6px}
+header{text-align:center;margin-bottom:16px}
+header h1{font-size:2.1rem;font-weight:900;margin:.1em 0}
+header p{margin:0;color:var(--muted);font-size:1rem}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin:16px 0}
+.levels{display:flex;gap:6px;background:#fff;padding:5px;border-radius:14px;border:2px solid var(--line)}
+.levels button{font:inherit;font-weight:800;font-size:.95rem;border:none;background:transparent;padding:6px 12px;border-radius:10px;cursor:pointer;color:var(--muted)}
+.levels button.on{background:var(--c);color:#fff}
+.stats{display:flex;gap:8px}
+.stat{background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 12px;font-weight:800;font-size:.95rem;text-align:center}
+.stat b{display:block;font-size:1.3rem;color:var(--c);line-height:1.1}
+.card{background:var(--card);border-radius:24px;padding:24px 20px;border-top:8px solid var(--c);box-shadow:0 2px 0 var(--line),0 8px 24px rgba(30,50,90,.07);min-height:260px}
+.zadani{font-weight:800;margin:0 0 18px;text-align:center}
+.zadani .hl{display:inline-block;background:var(--c);color:#fff;border-radius:10px;padding:0 10px}
+.num{font:inherit;font-weight:900;font-size:1.35rem;width:62px;height:54px;text-align:center;border-radius:14px;display:inline-grid;place-items:center;vertical-align:middle}
+span.num{background:var(--given);border:2px solid var(--line)}
+input.num{border:3px dashed #a9b7d0;background:#fff;color:#2457d6;outline:none;padding:0}
+input.num:focus{border-style:solid;border-color:var(--c)}
+input.num.ok{border:3px solid var(--ok);background:var(--okbg);color:var(--ok)}
+input.num.bad{border:3px solid var(--bad);background:var(--badbg);color:var(--bad)}
+input.num.small{width:50px;height:40px;font-size:1.1rem;border-radius:10px}
+.msg{min-height:34px;text-align:center;font-weight:800;margin-top:18px;font-size:1.1rem}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.info{color:var(--muted)}
+.help{margin-top:16px;background:#fff;border-radius:18px;border:2px solid var(--line);padding:4px 18px}
+.help summary{cursor:pointer;font-weight:800;padding:10px 0}
+.help p,.help li{color:var(--muted);font-size:1rem}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(242,247,255,.94);backdrop-filter:blur(6px);border-top:2px solid var(--line);padding:12px 16px;display:flex;gap:10px;justify-content:center;z-index:50}
+.btn{font:inherit;font-weight:900;font-size:1.05rem;padding:12px 24px;border-radius:16px;border:none;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.btn.main{background:var(--c);color:#fff}
+.btn.soft{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.confetti{position:fixed;top:-20px;font-size:26px;pointer-events:none;z-index:300;animation:fall 1.6s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@media (max-width:600px){body{font-size:18px}.num{width:52px;height:48px;font-size:1.2rem}}
+.stromw{overflow-x:auto;margin:6px 0}
+.strom{position:relative;width:700px;height:285px;margin:0 auto}
+.strom svg{position:absolute;inset:0}
+.osoba{position:absolute;width:118px;height:52px;border:2px solid #7b8399;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
+.osoba.m{border-color:#4f7cff}.osoba.f{border-color:#e5484d}
+.osoba b{font-size:1rem}
+.osoba .vek{font-weight:900;color:var(--muted);font-size:.95rem}
+.osoba input.num.small{width:52px;height:24px;font-size:.95rem;border-width:2px;border-radius:8px}
+.clues{max-width:560px;margin:0 auto 8px;padding-left:22px;font-weight:700}
+.clues li{margin:2px 0}
+.pickbox{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px}
+.veta{font-weight:900;font-size:1.15rem}
+.picks{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.pick{font:inherit;font-weight:800;background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 12px;cursor:pointer}
+.pick.on{border-color:var(--c);background:#eef3ff}
+input.num.wide{width:130px;font-size:1.05rem}
+.pick{font-size:1rem}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="../../">← Všechna cvičení</a>
+  <div style="font-size:2.4rem">👨‍👩‍👧‍👦</div>
+  <h1>Rodina</h1>
+  <p>Rodokmen rodiny: kdo je kdo a kolik je komu let.</p>
+</header>
+
+<div class="top">
+  <div class="levels" id="levels">
+    <button data-l="20" class="on">⭐ do 20</button>
+    <button data-l="50">⭐⭐ do 50</button>
+    <button data-l="100">⭐⭐⭐ do 100</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sOk">0</b>správně</div>
+    <div class="stat"><b id="sAll">0</b>úloh</div>
+    <div class="stat"><b id="sStreak">0</b>🔥 v řadě</div>
+  </div>
+</div>
+
+<div class="card">
+  <div id="task"></div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<details class="help"><summary>❓ Jak na to</summary><p>V rodokmenu jsou nahoře <b>dědeček a babička</b>, pod nimi jejich <b>děti</b> a dole <b>vnoučata</b>. Vodorovná čára spojuje manžele, svislé čáry vedou k jejich dětem.</p>
+<ul><li><b>Teta a strýc</b> jsou sestra a bratr maminky nebo tatínka.</li><li><b>Neteř a synovec</b> jsou dcera a syn sestry nebo bratra.</li>
+<li>Věky: <i>o 4 roky mladší</i> = odečti 4. <i>Měla 25 let, když se narodila Ema</i> = maminka je o 25 let starší. <i>Dvakrát starší</i> = dvakrát tolik let.</li></ul>
+<p>Na úrovni ⭐ jsou jen vztahy, od ⭐⭐ i věky.</p></details>
+</div>
+
+<div class="bar">
+  <button class="btn soft" id="next">➜ Další úloha</button>
+  <button class="btn main" id="check">✔ Zkontrolovat</button>
+</div>
+
+<script>
+/* ---------- společný základ trenažérů ---------- */
+const $=s=>document.querySelector(s);
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cell=(v,hidden,cls='')=>hidden?`<input class="num ${cls}" inputmode="numeric" autocomplete="off" maxlength="3" data-ans="${v}">`:`<span class="num ${cls}">${v}</span>`;
+
+/* Řešitelnost: rovnice tvaru Σ koef·x = k. Opakovaně dopočítává rovnice
+   s jedinou neznámou. Vrací true, když jde dopočítat všechno. */
+function solvable(n,eqs,known){
+  const K=new Set(known);let changed=true;
+  while(changed){changed=false;
+    for(const e of eqs){const un=e.t.filter(([i])=>!K.has(i));if(un.length===1){K.add(un[0][0]);changed=true}}}
+  return K.size===n;
+}
+/* vybere skrytá políčka tak, aby úloha šla jednoznačně dopočítat */
+function pickHidden(n,eqs,hideCount,allowed){
+  allowed=allowed||[...Array(n).keys()];
+  for(let t=0;t<400;t++){
+    const hid=new Set(shuffle(allowed).slice(0,hideCount));
+    const known=[...Array(n).keys()].filter(i=>!hid.has(i));
+    if(solvable(n,eqs,known)) return hid;
+  }
+  return null;
+}
+
+const S={L:20,ok:0,all:0,streak:0,checked:false};
+try{const l=+localStorage.getItem('hejny-level');if([20,50,100].includes(l))S.L=l}catch(e){}
+function setLevel(l){S.L=l;document.querySelectorAll('#levels button').forEach(b=>b.classList.toggle('on',+b.dataset.l===l));try{localStorage.setItem('hejny-level',l)}catch(e){}}
+function msg(t,c){const m=$('#msg');m.textContent=t;m.className='msg '+(c||'')}
+function stats(){$('#sOk').textContent=S.ok;$('#sAll').textContent=S.all;$('#sStreak').textContent=S.streak}
+function newTask(){
+  let g=null;for(let i=0;i<50&&!g;i++)g=GEN(S.L);
+  $('#task').innerHTML=g;S.checked=false;msg('Vyplň prázdná okénka.','info');
+  const f=document.querySelector('#task input');if(f&&window.matchMedia&&matchMedia('(pointer:fine)').matches)f.focus();
+}
+function confetti(){const e=['🎉','⭐','✨','🎈','🌟'];for(let i=0;i<14;i++){const s=document.createElement('span');s.className='confetti';s.textContent=e[i%e.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
+function check(){
+  const ins=[...document.querySelectorAll('#task input[data-ans]')];
+  if(ins.some(i=>i.value.trim()==='')){msg('Ještě nejsou vyplněná všechna okénka. ✏️','info');return}
+  let bad=0;
+  ins.forEach(i=>{const ok=i.value.trim()===i.dataset.ans;i.classList.toggle('ok',ok);i.classList.toggle('bad',!ok);if(!ok)bad++});
+  if(!S.checked){S.all++;if(!bad){S.ok++;S.streak++}else S.streak=0;S.checked=true;stats()}
+  if(!bad){msg(['Výborně! 🎉','Super, správně! ⭐','Paráda! 👏','Přesně tak! 🌟'][rint(0,3)],'ok');confetti()}
+  else msg(bad===1?'Jedno okénko nesedí – oprav to červené.':`${bad} okénka nesedí – oprav ta červená.`,'bad');
+}
+document.addEventListener('input',e=>{if(e.target.matches('input.num')){e.target.value=e.target.value.replace(/[^0-9]/g,'');e.target.classList.remove('ok','bad')}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const ins=[...document.querySelectorAll('#task input')];const i=ins.indexOf(document.activeElement);const nx=ins.slice(i+1).find(x=>!x.value);if(nx)nx.focus();else check()}});
+$('#levels').onclick=e=>{const b=e.target.closest('button');if(b){setLevel(+b.dataset.l);newTask()}};
+$('#check').onclick=check;$('#next').onclick=newTask;
+
+/* ---------- generátor tohoto prostředí ---------- */
+// RODINA (jako v učebnici): rodokmen se jmény a věky; vztahy a dopočítávání věku
+const M_JMENA=["Oskar","Leon","Noel","Igor","Jonáš","Adam","Tomáš","Filip","Matěj","Šimon","Jakub","Petr","Karel","Vojta","David","Lukáš"];
+const F_JMENA=["Ola","Lea","Mia","Helga","Ema","Eliška","Tereza","Anna","Ivana","Jana","Zuzana","Marie","Lucie","Sára","Nela","Dora"];
+const AKUZ={otec:"otce",matka:"matku",syn:"syna",dcera:"dceru",bratr:"bratra",sestra:"sestru","dědeček":"dědečka","babička":"babičku",
+  vnuk:"vnuka","vnučka":"vnučku","strýc":"strýce",teta:"tetu",synovec:"synovce","neteř":"neteř","manžel":"manžela","manželka":"manželku"};
+const VZTAHY_M=["otec","syn","bratr","dědeček","vnuk","strýc","synovec","manžel"],VZTAHY_F=["matka","dcera","sestra","babička","vnučka","teta","neteř","manželka"];
+
+function pickVal(btn){const box=btn.closest('.pickbox'),inp=box.querySelector('input');inp.value=btn.dataset.e;inp.classList.remove('ok','bad');
+  box.querySelectorAll('.pick').forEach(b=>b.classList.toggle('on',b===btn))}
+
+function rodina(){
+  const mj=shuffle(M_JMENA),fj=shuffle(F_JMENA);let mi=0,fi=0;
+  const P=[];const add=(sex,gen)=>{const p={id:P.length,sex,gen,name:sex==='m'?mj[mi++]:fj[fi++],parents:[],spouse:null};P.push(p);return p};
+  const g1=add('m',0),g2=add('f',0);g1.spouse=g2.id;g2.spouse=g1.id;
+  const ch=[0,1,2].map(()=>add(Math.random()<.5?'m':'f',1));ch.forEach(c=>c.parents=[g1.id,g2.id]);
+  const m=ch[2],sp=add(m.sex==='m'?'f':'m',1);m.spouse=sp.id;sp.spouse=m.id;
+  const vn=[0,1,2].map(()=>add(Math.random()<.5?'m':'f',2));vn.forEach(c=>c.parents=[m.id,sp.id]);
+  // věky
+  const kidAges=shuffle([...Array(12).keys()].map(x=>x+1)).slice(0,3).sort((a,b)=>b-a);vn.forEach((c,i)=>c.age=kidAges[i]);
+  m.age=rint(Math.max(24,kidAges[0]+20),40);sp.age=m.age+rint(-4,5);
+  const sib=shuffle([...Array(17).keys()].map(x=>x-8).filter(x=>x!==0)).slice(0,2);ch[0].age=Math.max(16,m.age+sib[0]);ch[1].age=Math.max(16,m.age+sib[1]);
+  if(new Set(ch.map(c=>c.age)).size<3)ch[1].age=ch[0].age+1;
+  const oldest=Math.max(...ch.map(c=>c.age));g2.age=oldest+rint(20,30);g1.age=g2.age+rint(0,5);
+  return {P,g1,g2,ch,m,sp,vn};
+}
+function vztah(F,a,b){ // čím je a pro b
+  const A=F.P[a],B=F.P[b],w=(m,f)=>A.sex==='m'?m:f;
+  if(A.spouse===b)return w("manžel","manželka");
+  if(B.parents.includes(a))return w("otec","matka");
+  if(A.parents.includes(b))return w("syn","dcera");
+  if(A.parents.length&&A.parents.join()===B.parents.join())return w("bratr","sestra");
+  if(B.parents.some(p=>F.P[p].parents.includes(a)))return w("dědeček","babička");
+  if(A.parents.some(p=>F.P[p].parents.includes(b)))return w("vnuk","vnučka");
+  if(B.parents.some(p=>F.P[p].parents.length&&F.P[p].parents.join()===A.parents.join()&&p!==a))return w("strýc","teta");
+  if(A.parents.some(p=>F.P[p].parents.length&&F.P[p].parents.join()===B.parents.join()&&p!==b))return w("synovec","neteř");
+  return null;
+}
+function strom(F,showAge,hiddenAge){
+  const pos={};const W=700,H=300,bw=118,bh=52;
+  pos[F.g1.id]=[240,10];pos[F.g2.id]=[400,10];
+  [F.ch[0],F.ch[1],F.ch[2]].forEach((c,i)=>pos[c.id]=[[20,180,360][i],115]);pos[F.sp.id]=[520,115];
+  F.vn.forEach((c,i)=>pos[c.id]=[[300,440,580][i],225]);
+  const cx=id=>pos[id][0]+bw/2,top=id=>pos[id][1],bot=id=>pos[id][1]+bh;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" stroke="#7b8399" stroke-width="2" fill="none">`;
+  const coupleLine=(a,b,y)=>{s+=`<line x1="${pos[a][0]+bw}" y1="${y}" x2="${pos[b][0]}" y2="${y}"/>`};
+  coupleLine(F.g1.id,F.g2.id,10+bh/2);const gx=(pos[F.g1.id][0]+bw+pos[F.g2.id][0])/2;
+  s+=`<line x1="${gx}" y1="${10+bh/2}" x2="${gx}" y2="95"/><line x1="${cx(F.ch[0].id)}" y1="95" x2="${cx(F.ch[2].id)}" y2="95"/>`;
+  F.ch.forEach(c=>s+=`<line x1="${cx(c.id)}" y1="95" x2="${cx(c.id)}" y2="${top(c.id)}"/>`);
+  coupleLine(F.m.id,F.sp.id,115+bh/2);const mx=(pos[F.m.id][0]+bw+pos[F.sp.id][0])/2;
+  s+=`<line x1="${mx}" y1="${115+bh/2}" x2="${mx}" y2="205"/><line x1="${cx(F.vn[0].id)}" y1="205" x2="${cx(F.vn[2].id)}" y2="205"/>`;
+  F.vn.forEach(c=>s+=`<line x1="${cx(c.id)}" y1="205" x2="${cx(c.id)}" y2="${top(c.id)}"/>`);
+  s+='</svg>';
+  const boxes=F.P.map(p=>`<div class="osoba ${p.sex}" style="left:${pos[p.id][0]}px;top:${pos[p.id][1]}px"><b>${p.name}</b>${showAge?(hiddenAge&&hiddenAge.has(p.id)?cell(p.age,true,'small'):`<span class="vek">${p.age}</span>`):''}</div>`).join('');
+  return `<div class="stromw"><div class="strom">${s}${boxes}</div></div>`;
+}
+const roky=k=>k===1?"1 rok":k<5?`${k} roky`:`${k} let`;
+function GEN(L){
+  const F=rodina();const type=L===20?rint(0,1):rint(0,2);
+  if(type===0){ // Kdo to je?
+    for(let t=0;t<100;t++){const x=rint(0,F.P.length-1),y=rint(0,F.P.length-1);if(x===y)continue;
+      const r=vztah(F,y,x);if(!r)continue;
+      if(F.P.filter(p=>p.id!==x&&vztah(F,p.id,x)===r).length!==1)continue;
+      return `<p class="zadani">${F.P[x].name} má ${AKUZ[r]}. Jak se jmenuje?</p>${strom(F,false)}
+      <div class="pickbox"><div class="picks">${shuffle(F.P).map(p=>`<button type="button" class="pick" data-e="${p.name}" onclick="pickVal(this)">${p.name}</button>`).join('')}</div>
+      <input class="num wide" readonly data-ans="${F.P[y].name}"></div>`}
+    return null}
+  if(type===1){ // Jaký je vztah?
+    for(let t=0;t<100;t++){const a=rint(0,F.P.length-1),b=rint(0,F.P.length-1);if(a===b)continue;const r=vztah(F,a,b);if(!r)continue;
+      const pool=(F.P[a].sex==='m'?VZTAHY_M:VZTAHY_F).filter(x=>x!==r);const opts=shuffle([r,...shuffle(pool).slice(0,2)]);
+      return `<p class="zadani">V rodokmenu najdi jména <b>${F.P[a].name}</b> a <b>${F.P[b].name}</b>. Doplň větu:</p>${strom(F,false)}
+      <div class="pickbox"><span class="veta">${F.P[a].name} je pro ${F.P[b].sex==='m'?'něj':'ni'} …</span><div class="picks">${opts.map(o=>`<button type="button" class="pick" data-e="${o}" onclick="pickVal(this)">${o}</button>`).join('')}</div>
+      <input class="num wide" readonly data-ans="${r}"></div>`}
+    return null}
+  // Věky: skryj 2–3 věky a ke každému dej nápovědu
+  const nh=L===50?2:3, cand=L===50?[F.m,F.sp,...F.vn,...F.ch.slice(0,2)]:F.P;
+  const hid=shuffle(cand).slice(0,nh),H=new Set(hid.map(p=>p.id)),known=new Set(F.P.filter(p=>!H.has(p.id)).map(p=>p.id));
+  const clues=[];
+  for(const p of hid){let ok=false;
+    const refs=shuffle(F.P.filter(q=>q.id!==p.id&&known.has(q.id)));
+    for(const q of refs){
+      const isPar=p.id===q.parents[0]||p.id===q.parents[1], isChild=q.id===p.parents[0]||q.id===p.parents[1];
+      if(isPar&&Math.random()<.6){clues.push(`${p.name} ${p.sex==='m'?'měl':'měla'} ${roky(p.age-q.age)}, když se ${q.sex==='m'?'narodil':'narodila'} ${q.name}.`);ok=true}
+      else if(isChild&&Math.random()<.6){clues.push(`${q.name} ${q.sex==='m'?'měl':'měla'} ${roky(q.age-p.age)}, když se ${p.sex==='m'?'narodil':'narodila'} ${p.name}.`);ok=true}
+      else if(L===100&&q.age>0&&(p.age===2*q.age||p.age===3*q.age)){clues.push(`${p.name} je ${p.age===2*q.age?'dvakrát':'třikrát'} starší než ${q.name}.`);ok=true}
+      else if(p.age!==q.age&&Math.abs(p.age-q.age)<=30){const k=Math.abs(p.age-q.age);clues.push(`${p.name} je o ${roky(k)} ${p.age>q.age?'starší':'mladší'} než ${q.name}.`);ok=true}
+      if(ok){known.add(p.id);break}}
+    if(!ok) return null}
+  return `<p class="zadani">Doplň chybějící věky. Pomohou ti tyto věty:</p><ul class="clues">${shuffle(clues).map(c=>`<li>${c}</li>`).join('')}</ul>${strom(F,true,H)}`;
+}
+
+
+setLevel(S.L);stats();newTask();
+</script>
+<script src="../../feedback.js?v=2"></script>
+</body>
+</html>

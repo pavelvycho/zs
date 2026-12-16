@@ -62,6 +62,14 @@ PROSTREDI = {
 <ul><li><b>kočka</b> je stejně silná jako <b>dvě myši</b>,</li><li><b>husa</b> jako <b>kočka a myš</b>,</li><li><b>pes</b> jako <b>dvě kočky</b>,</li><li><b>koza</b> jako <b>husa a kočka</b>.</li></ul>
 <p>Zvířátka můžeš nahrazovat slabšími, až jsou obě družstva z myší – pak je snadno porovnáš. Na úrovni ⭐ jsou vztahy nakreslené nad úlohou.</p>""",
     ),
+    "rodina": dict(
+        TITLE="Rodina", EMOJI="👨‍👩‍👧‍👦", COLOR="#e5484d",
+        INTRO="Rodokmen rodiny: kdo je kdo a kolik je komu let.",
+        HELP="""<p>V rodokmenu jsou nahoře <b>dědeček a babička</b>, pod nimi jejich <b>děti</b> a dole <b>vnoučata</b>. Vodorovná čára spojuje manžele, svislé čáry vedou k jejich dětem.</p>
+<ul><li><b>Teta a strýc</b> jsou sestra a bratr maminky nebo tatínka.</li><li><b>Neteř a synovec</b> jsou dcera a syn sestry nebo bratra.</li>
+<li>Věky: <i>o 4 roky mladší</i> = odečti 4. <i>Měla 25 let, když se narodila Ema</i> = maminka je o 25 let starší. <i>Dvakrát starší</i> = dvakrát tolik let.</li></ul>
+<p>Na úrovni ⭐ jsou jen vztahy, od ⭐⭐ i věky.</p>""",
+    ),
 }
 
 PRVOUKA = {

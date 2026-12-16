@@ -1,13 +1,14 @@
 // DĚDA LESOŇ (jako v učebnici): zvířátka jsou symboly, děti pracují bez čísel.
 // Síly (jen pro výpočet, dětem se neukazují): myš 1, kočka 2, husa 3, pes 4, koza 5
+// Symboly z učebnice: myš = klínek s ouškem, kočka = kolečko s oušky, husa = pařátko, pes = obdélník s oušky, koza = roh
 // Vztahy z učebnice: kočka = myš + myš, husa = kočka + myš, pes = kočka + kočka, koza = husa + kočka
 const SVG=(inner)=>`<svg viewBox="0 0 44 36" width="44" height="36" fill="none" stroke="#2b2a35" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 const ZV=[
  ["myš",1,SVG('<path d="M5 30 L36 30 L36 13 Z"/><circle cx="31" cy="13" r="6.5" fill="#fff"/>')],
  ["kočka",2,SVG('<circle cx="22" cy="21" r="11" fill="#fff"/><path d="M14 13 L16 5 L20 11 M24 11 L28 5 L30 13"/>')],
- ["husa",3,SVG('<path d="M6 19 L31 19 M24 12 L31 19 L24 26 M33 8 L33 30"/>')],
+ ["husa",3,SVG('<path d="M32 3 L32 24 M5 24 L32 24 M21 14 L32 24 L21 34"/>')],
  ["pes",4,SVG('<rect x="6" y="13" width="31" height="18" fill="#fff"/><path d="M25 13 L28 6 L31 13 L34 6 L37 13"/>')],
- ["koza",5,SVG('<path d="M6 31 C9 17 18 8 34 6 M13 32 C16 20 24 12 38 11"/>')]
+ ["koza",5,SVG('<path d="M6 32 C8 18 17 8 35 5 M13 33 C15 21 23 12 38 11"/>')]
 ];
 const zvire=(i)=>`<span class="zv" title="${ZV[i][0]}">${ZV[i][2]}<small>${ZV[i][0]}</small></span>`;
 const team=(t,extra='')=>`<span class="team">${t.map(i=>zvire(i)).join('')}${extra}</span>`;
@@ -16,7 +17,7 @@ function randTeam(a,b){return Array.from({length:rint(a,b)},()=>rint(0,4)).sort(
 function pickAnimal(btn){const box=btn.closest('.lesC'),inp=box.querySelector('input');inp.value=btn.dataset.e;inp.classList.remove('ok','bad');
   box.querySelectorAll('.pick').forEach(b=>b.classList.toggle('on',b===btn))}
 const picks=(ans,label)=>`<div class="lesC"><div class="picks">${ZV.map((z,i)=>`<button type="button" class="pick" data-e="${z[0]}" onclick="pickAnimal(this)">${zvire(i)}</button>`).join('')}</div>
-  <span class="u">${label}</span><input class="num wide" readonly data-ans="${ans}" placeholder="?"></div>`;
+  <span class="u">${label}</span><input class="num wide" readonly data-ans="${ans}"></div>`;
 const LEGEND=`<div class="leg">${[[1,[0,0]],[2,[1,0]],[3,[1,1]],[4,[2,1]]].map(([a,t])=>`<span class="rel">${zvire(a)}<b>=</b>${t.map(i=>zvire(i)).join('')}</span>`).join('')}</div>`;
 function GEN(L){
   const [a,b]=L===20?[1,3]:L===50?[2,4]:[3,5];

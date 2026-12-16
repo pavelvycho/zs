@@ -130,7 +130,7 @@ function build(sd,l){
     return `<section class="card task env-${e.slug}" style="--tc:${e.color};border-top-color:${e.color}"><h2><span class="n">${k+1}</span>${e.title}<span class="pts"></span></h2>${h}<button type="button" class="show">👁 Ukázat správné řešení</button></section>`}).join('');
   Math.random=RND;$('#result').classList.remove('show');window.scrollTo(0,0);
 }
-document.addEventListener('click',e=>{const b=e.target.closest('.show');if(!b)return;
+document.addEventListener('click',e=>{const b=e.target.closest('button.show');if(!b||!b.closest('.task'))return;
   b.closest('.task').querySelectorAll('.lesM').forEach(m=>{const i=m.querySelector('input');if(i.classList.contains('bad')&&window.lesReveal)lesReveal(m)});b.closest('.task').querySelectorAll('input.num.bad').forEach(i=>{i.value=i.dataset.ans;i.classList.remove('bad');i.classList.add('shown')});b.closest('.task').querySelectorAll('.po').forEach(e=>e.classList.add('show'))});
 document.addEventListener('input',e=>{if(e.target.matches('input.num')){e.target.value=e.target.value.replace(/[^0-9]/g,'');e.target.classList.remove('ok','bad','shown')}});
 function grade(){

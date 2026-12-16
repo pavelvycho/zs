@@ -45,6 +45,11 @@ function lesUpdate(box){
 function lesAdd(btn){const box=btn.closest('.lesM'),sl=box.querySelector('.slot');if(sl.children.length>=+box.dataset.n)return;
   const i=+btn.dataset.i;sl.insertAdjacentHTML('beforeend',`<button type="button" class="zv" data-i="${i}" onclick="lesDel(this)" title="odebrat">${ZV[i][2]}<small>${ZV[i][0]}</small></button>`);lesUpdate(box)}
 function lesDel(el){const box=el.closest('.lesM');el.remove();lesUpdate(box)}
+function lesAll(btn){const t=btn.closest('.lesTask'),m=t.querySelector('.lesM'),N=+m.dataset.n,D=+m.dataset.d;
+  const mine=[...m.querySelectorAll('.slot .zv')].map(e=>+e.dataset.i).sort((a,b)=>b-a).join(',');
+  const all=[];const rec=(max,left,sum,arr)=>{if(left===0){if(sum===D)all.push(arr);return}for(let k=max;k>=0;k--)rec(k,left-1,sum+ZV[k][1],[...arr,k])};rec(4,N,0,[]);
+  const box=t.querySelector('.vsechna');box.innerHTML=`<p>Všechna řešení (${all.length}):</p>`+all.map(a=>`<div class="res${a.join(',')===mine?' mine':''}">${a.map(i=>zvire(i)).join('<b>+</b>')}${a.join(',')===mine?'<span class="tv">✔ tvoje</span>':''}</div>`).join('');
+  box.hidden=false;btn.hidden=true}
 function lesReveal(box){box.querySelector('.slot').innerHTML=box.dataset.sol.split(',').map(i=>`<span class="zv" data-i="${i}">${ZV[i][2]}<small>${ZV[i][0]}</small></span>`).join('');lesUpdate(box)}
 
 function GEN(L){
@@ -81,7 +86,7 @@ function GEN(L){
       <span class="u">Na pomoc přijdou: <span class="cnt">Vybráno 0 z ${N}</span></span>
       <input class="num hid" readonly data-ans="1"><div class="slot"></div>
       <span class="u small">Zvířátko z pomocníků odebereš kliknutím.</span></div>
-    ${po(d<0?tm(L1,here):team(L1),d>0?tm(R1,here):team(R1))}</div>`;
+    ${po(d<0?tm(L1,here):team(L1),d>0?tm(R1,here):team(R1)).replace(/<\/div><\/div>$/,'</div><button type="button" class="vse" onclick="lesAll(this)">👁 Ukázat všechna řešení</button><div class="vsechna" hidden></div></div>')}</div>`;
   }
   const type=sek==='uber'?1:0;
   do{L1=randTeam(a,b);R1=randTeam(a,b);d=sila(L1)-sila(R1);t++}

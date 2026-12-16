@@ -89,6 +89,14 @@ input.num.bad~.slot{border:3px solid #e5484d;background:#fff1f1}
 input.num.shown~.slot{border:3px dashed var(--ok,#1a9e5c)}
 .u.small{font-size:.8rem;font-weight:700}
 .cnt{color:var(--c)}
+.vse{display:block;margin:10px auto 0;font:inherit;font-weight:800;font-size:.9rem;border:2px dashed var(--ok,#1a9e5c);color:var(--ok,#1a9e5c);background:#fff;border-radius:12px;padding:6px 12px;cursor:pointer}
+.vsechna{margin-top:10px}
+.vsechna p{color:var(--muted)!important;font-size:.95rem}
+.vsechna .res{display:flex;align-items:center;justify-content:center;gap:4px;margin:4px auto;padding:2px 10px;border-radius:12px;width:max-content}
+.vsechna .res b{color:var(--muted);font-size:1.1rem}
+.vsechna .res.mine{background:#e3f7ec;outline:2px solid var(--ok,#1a9e5c)}
+.vsechna .tv{font-weight:800;color:var(--ok,#1a9e5c);font-size:.85rem;margin-left:8px}
+.vse[hidden]{display:none}
 
 </style>
 </head>
@@ -124,7 +132,7 @@ input.num.shown~.slot{border:3px dashed var(--ok,#1a9e5c)}
 <p>Zvířátka můžeš nahrazovat různými skupinkami, které jsou stejně silné – možností je víc, zkoušej.</p>
 <ul><li><b>➕ přidej jedno</b> – jedno zvířátko přijde slabšímu družstvu na pomoc.</li><li><b>➖ uber jedno</b> – jedno zvířátko ze silnějšího družstva odejde.</li>
 <li><b>⚖️ porovnej</b> – rozhodni, které družstvo je silnější, nebo jestli jsou stejně silná.</li>
-<li><b>➕➕ přidej víc</b> – pošli na pomoc přesně tolik zvířátek, kolik je v zadání. Správných řešení bývá víc, platí každé.</li></ul>
+<li><b>➕➕ přidej víc</b> – pošli na pomoc přesně tolik zvířátek, kolik je v zadání. Správných řešení bývá víc, platí každé. Po vyřešení si můžeš ukázat všechna.</li></ul>
 <p>Na úrovni ⭐ je žebříček nakreslený i u úlohy.</p></details>
 </div>
 
@@ -232,6 +240,11 @@ function lesUpdate(box){
 function lesAdd(btn){const box=btn.closest('.lesM'),sl=box.querySelector('.slot');if(sl.children.length>=+box.dataset.n)return;
   const i=+btn.dataset.i;sl.insertAdjacentHTML('beforeend',`<button type="button" class="zv" data-i="${i}" onclick="lesDel(this)" title="odebrat">${ZV[i][2]}<small>${ZV[i][0]}</small></button>`);lesUpdate(box)}
 function lesDel(el){const box=el.closest('.lesM');el.remove();lesUpdate(box)}
+function lesAll(btn){const t=btn.closest('.lesTask'),m=t.querySelector('.lesM'),N=+m.dataset.n,D=+m.dataset.d;
+  const mine=[...m.querySelectorAll('.slot .zv')].map(e=>+e.dataset.i).sort((a,b)=>b-a).join(',');
+  const all=[];const rec=(max,left,sum,arr)=>{if(left===0){if(sum===D)all.push(arr);return}for(let k=max;k>=0;k--)rec(k,left-1,sum+ZV[k][1],[...arr,k])};rec(4,N,0,[]);
+  const box=t.querySelector('.vsechna');box.innerHTML=`<p>Všechna řešení (${all.length}):</p>`+all.map(a=>`<div class="res${a.join(',')===mine?' mine':''}">${a.map(i=>zvire(i)).join('<b>+</b>')}${a.join(',')===mine?'<span class="tv">✔ tvoje</span>':''}</div>`).join('');
+  box.hidden=false;btn.hidden=true}
 function lesReveal(box){box.querySelector('.slot').innerHTML=box.dataset.sol.split(',').map(i=>`<span class="zv" data-i="${i}">${ZV[i][2]}<small>${ZV[i][0]}</small></span>`).join('');lesUpdate(box)}
 
 function GEN(L){
@@ -268,7 +281,7 @@ function GEN(L){
       <span class="u">Na pomoc přijdou: <span class="cnt">Vybráno 0 z ${N}</span></span>
       <input class="num hid" readonly data-ans="1"><div class="slot"></div>
       <span class="u small">Zvířátko z pomocníků odebereš kliknutím.</span></div>
-    ${po(d<0?tm(L1,here):team(L1),d>0?tm(R1,here):team(R1))}</div>`;
+    ${po(d<0?tm(L1,here):team(L1),d>0?tm(R1,here):team(R1)).replace(/<\/div><\/div>$/,'</div><button type="button" class="vse" onclick="lesAll(this)">👁 Ukázat všechna řešení</button><div class="vsechna" hidden></div></div>')}</div>`;
   }
   const type=sek==='uber'?1:0;
   do{L1=randTeam(a,b);R1=randTeam(a,b);d=sila(L1)-sila(R1);t++}

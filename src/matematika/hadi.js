@@ -1,4 +1,4 @@
-// HADI: kroužky (stavy) spojené šipkami se změnou +k / −k
+// HADI (jako v učebnici): na šipce je vždy +číslo; šipka míří k většímu číslu (proti šipce se odčítá)
 function GEN(L){
   const n=L===20?4:5, kmax=L===20?9:L===50?15:30;
   const v=[rint(0,L)],k=[],s=[];
@@ -20,7 +20,7 @@ function GEN(L){
   let h='';
   for(let i=0;i<=n;i++){
     h+=`<span class="circ">${cell(v[i],hid.has(i))}</span>`;
-    if(i<n) h+=`<span class="arr"><span class="lbl">${s[i]>0?'+':'−'}${hid.has(n+1+i)?cell(k[i],true,'small'):k[i]}</span><span class="line">⟶</span></span>`;
+    if(i<n) h+=`<span class="arr"><span class="lbl">+${hid.has(n+1+i)?cell(k[i],true,'small'):k[i]}</span><span class="line">${s[i]>0?'⟶':'⟵'}</span></span>`;
   }
   return `<p class="zadani">Doplň čísla do <b>kroužků</b>${hk?' i <b>na šipku</b>':''}.</p><div class="snake">${h}</div>`;
 }

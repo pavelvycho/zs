@@ -14,3 +14,4 @@
 .pick{font:inherit;background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 6px;cursor:pointer}
 .pick.on{border-color:var(--c);background:#f2ecff}
 input.num.wide{width:110px;font-size:1.1rem}
+input.num.wide::placeholder{text-align:center;color:#a9b7d0}

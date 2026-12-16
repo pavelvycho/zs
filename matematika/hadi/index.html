@@ -61,7 +61,7 @@ input.num.small{width:50px;height:40px;font-size:1.1rem;border-radius:10px}
   <a class="back" href="../../">← Všechna cvičení</a>
   <div style="font-size:2.4rem">🐍</div>
   <h1>Hadi</h1>
-  <p>Had jde po šipkách. Na každé šipce je napsáno, o kolik se číslo změní.</p>
+  <p>Kroužky spojují šipky. Na šipce je napsáno, o kolik je číslo, kam šipka míří, větší.</p>
 </header>
 
 <div class="top">
@@ -82,9 +82,9 @@ input.num.small{width:50px;height:40px;font-size:1.1rem;border-radius:10px}
   <div class="msg" id="msg"></div>
 </div>
 
-<details class="help"><summary>❓ Jak na to</summary><p>Šipka <b>+4</b> znamená: k číslu v kroužku přičti 4. Šipka <b>−3</b>: odečti 3.</p>
-<ul><li>Když jdeš <b>proti šipce</b> (zprava doleva), dělej opak: místo +4 odečti 4.</li>
-<li>Když chybí číslo na šipce, porovnej oba kroužky: z 5 na 9 je to +4.</li></ul></details>
+<details class="help"><summary>❓ Jak na to</summary><p>Šipka <b>+4</b> znamená: číslo, <b>kam šipka míří</b>, je o 4 větší.</p>
+<ul><li>Jdeš <b>po šipce</b>? Přičti: 5 → +4 → 9.</li><li>Jdeš <b>proti šipce</b>? Odečti: 9 ← +4 ← 5, takže od 9 zpátky je to 5.</li>
+<li>Když chybí číslo na šipce, porovnej oba kroužky: mezi 5 a 9 je to +4.</li></ul></details>
 </div>
 
 <div class="bar">
@@ -144,7 +144,7 @@ $('#levels').onclick=e=>{const b=e.target.closest('button');if(b){setLevel(+b.da
 $('#check').onclick=check;$('#next').onclick=newTask;
 
 /* ---------- generátor tohoto prostředí ---------- */
-// HADI: kroužky (stavy) spojené šipkami se změnou +k / −k
+// HADI (jako v učebnici): na šipce je vždy +číslo; šipka míří k většímu číslu (proti šipce se odčítá)
 function GEN(L){
   const n=L===20?4:5, kmax=L===20?9:L===50?15:30;
   const v=[rint(0,L)],k=[],s=[];
@@ -166,7 +166,7 @@ function GEN(L){
   let h='';
   for(let i=0;i<=n;i++){
     h+=`<span class="circ">${cell(v[i],hid.has(i))}</span>`;
-    if(i<n) h+=`<span class="arr"><span class="lbl">${s[i]>0?'+':'−'}${hid.has(n+1+i)?cell(k[i],true,'small'):k[i]}</span><span class="line">⟶</span></span>`;
+    if(i<n) h+=`<span class="arr"><span class="lbl">+${hid.has(n+1+i)?cell(k[i],true,'small'):k[i]}</span><span class="line">${s[i]>0?'⟶':'⟵'}</span></span>`;
   }
   return `<p class="zadani">Doplň čísla do <b>kroužků</b>${hk?' i <b>na šipku</b>':''}.</p><div class="snake">${h}</div>`;
 }

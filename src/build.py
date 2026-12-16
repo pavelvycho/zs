@@ -27,18 +27,18 @@ PROSTREDI = {
     ),
     "hadi": dict(
         TITLE="Hadi", EMOJI="🐍", COLOR="#21a366",
-        INTRO="Had jde po šipkách. Na každé šipce je napsáno, o kolik se číslo změní.",
-        HELP="""<p>Šipka <b>+4</b> znamená: k číslu v kroužku přičti 4. Šipka <b>−3</b>: odečti 3.</p>
-<ul><li>Když jdeš <b>proti šipce</b> (zprava doleva), dělej opak: místo +4 odečti 4.</li>
-<li>Když chybí číslo na šipce, porovnej oba kroužky: z 5 na 9 je to +4.</li></ul>""",
+        INTRO="Kroužky spojují šipky. Na šipce je napsáno, o kolik je číslo, kam šipka míří, větší.",
+        HELP="""<p>Šipka <b>+4</b> znamená: číslo, <b>kam šipka míří</b>, je o 4 větší.</p>
+<ul><li>Jdeš <b>po šipce</b>? Přičti: 5 → +4 → 9.</li><li>Jdeš <b>proti šipce</b>? Odečti: 9 ← +4 ← 5, takže od 9 zpátky je to 5.</li>
+<li>Když chybí číslo na šipce, porovnej oba kroužky: mezi 5 a 9 je to +4.</li></ul>""",
     ),
     "autobus": dict(
         TITLE="Autobus", EMOJI="🚌", COLOR="#f2994a",
-        INTRO="Sleduj, kolik lidí na zastávkách vystoupí a nastoupí a kolik jich jede dál.",
-        HELP="""<p>Na každé zastávce: <b>kolik jelo – vystoupilo + nastoupilo = jede dál</b>.</p>
-<ul><li>Na zastávce A je autobus prázdný, takže jede dál tolik lidí, kolik nastoupilo.</li>
-<li>Na konečné E vystoupí všichni, kdo přijeli z D.</li>
-<li>Chybějící číslo dopočítej odčítáním: jelo 8, jede dál 10, nikdo nevystoupil → nastoupili 2.</li></ul>""",
+        INTRO="Sleduj, kolik cestujících na zastávkách vystoupilo a nastoupilo a kolik jich jelo mezi zastávkami.",
+        HELP="""<p>Řádek <b>jeli</b> je vždy <b>mezi dvěma zastávkami</b> – kolik lidí jelo z jedné zastávky na druhou.</p>
+<ul><li>Kolik jelo k zastávce – kolik vystoupilo + kolik nastoupilo = kolik jelo dál.</li>
+<li>Na zastávce A je autobus prázdný, nikdo nevystoupí. Na konečné E vystoupí všichni a nikdo nenastoupí.</li>
+<li>Chybějící číslo dopočítej odčítáním: jelo 8, dál jelo 10, nikdo nevystoupil → nastoupili 2.</li></ul>""",
     ),
     "krokovani": dict(
         TITLE="Krokování", EMOJI="🧒", COLOR="#9b51e0",
@@ -50,17 +50,17 @@ PROSTREDI = {
     ),
     "pavuciny": dict(
         TITLE="Pavučiny", EMOJI="🕸️", COLOR="#2d9cdb",
-        INTRO="Kroužky spojují barevné šipky. Šipka vede k většímu číslu a říká, o kolik je větší.",
-        HELP="""<p>Šipka <b>+3</b> znamená: číslo, kam šipka míří, je o 3 <b>větší</b> než číslo, odkud vychází. Šipky stejné barvy znamenají stejné číslo.</p>
-<ul><li>Začni u kroužku, který už má číslo.</li>
-<li>Jdeš <b>po šipce</b>? Přičítej. Jdeš <b>proti šipce</b>? Odčítej.</li></ul>""",
+        INTRO="Kroužky spojují barevné šipky. Vlevo je, o kolik je číslo na konci šipky větší.",
+        HELP="""<p>Šipky stejné barvy znamenají stejné číslo – najdeš ho v kroužku vlevo u šipky. Šipka vždy vede k <b>většímu</b> číslu.</p>
+<ul><li>Začni u kroužku, který už má číslo. Jdeš <b>po šipce</b>? Přičítej. Jdeš <b>proti šipce</b>? Odčítej.</li>
+<li>Chybí číslo u barvy? Najdi šipku té barvy, která spojuje dva známé kroužky, a spočítej rozdíl.</li></ul>""",
     ),
     "deda-leson": dict(
         TITLE="Děda Lesoň", EMOJI="🐐", COLOR="#9b51e0",
         INTRO="Zvířátka dědy Lesoně se přetahují. Kdo je silnější a kdo musí přiběhnout na pomoc?",
         HELP="""<p>Síla zvířátek se počítá v myškách:</p>
 <ul><li>🐭 <b>myš</b> = 1</li><li>🐱 <b>kočka</b> = 2 myšky</li><li>🪿 <b>husa</b> = kočka + myš = 3</li><li>🐶 <b>pes</b> = 2 kočky = 4</li><li>🐐 <b>koza</b> = husa + kočka = 5</li></ul>
-<p>Sečti sílu každého družstva. Rozdíl ukáže, kolik myšek (nebo které zvířátko) musí přiběhnout slabšímu družstvu na pomoc.</p>""",
+<p>Sečti sílu každého družstva. Rozdíl ukáže, kolik myšek (nebo které zvířátko) musí přiběhnout slabšímu družstvu na pomoc – nebo které zvířátko má ze silnějšího družstva odejít.</p>""",
     ),
 }
 

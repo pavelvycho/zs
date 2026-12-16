@@ -1,0 +1,16 @@
+.leg{text-align:center;color:var(--muted);font-weight:700;margin:-6px 0 16px;font-size:1rem}
+.leg b{color:var(--c)}
+.u{font-weight:800;color:var(--muted);font-size:.95rem}
+.team{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;background:#f6f8fd;border:2px solid var(--line);border-radius:16px;padding:6px 8px}
+.zv{display:inline-flex;flex-direction:column;align-items:center;min-width:46px}
+.zv .em{font-size:2rem;line-height:1.1}
+.zv small{font-size:.7rem;font-weight:800;color:var(--muted)}
+.zv.add{justify-content:center;font-size:1.8rem;font-weight:900;color:var(--c);border:2px dashed var(--c);border-radius:12px;min-height:52px}
+.lesA,.lesB{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.eq{font-size:2rem;font-weight:900;color:var(--muted)}
+.rope{font-size:2rem}
+.lesC{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px}
+.picks{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.pick{font:inherit;background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 6px;cursor:pointer}
+.pick.on{border-color:var(--c);background:#f2ecff}
+input.num.wide{width:110px;font-size:1.1rem}

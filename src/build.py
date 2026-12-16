@@ -55,6 +55,13 @@ PROSTREDI = {
 <ul><li>Začni u kroužku, který už má číslo.</li>
 <li>Jdeš <b>po šipce</b>? Přičítej. Jdeš <b>proti šipce</b>? Odčítej.</li></ul>""",
     ),
+    "deda-leson": dict(
+        TITLE="Děda Lesoň", EMOJI="🐐", COLOR="#9b51e0",
+        INTRO="Zvířátka dědy Lesoně se přetahují. Kdo je silnější a kdo musí přiběhnout na pomoc?",
+        HELP="""<p>Síla zvířátek se počítá v myškách:</p>
+<ul><li>🐭 <b>myš</b> = 1</li><li>🐱 <b>kočka</b> = 2 myšky</li><li>🪿 <b>husa</b> = kočka + myš = 3</li><li>🐶 <b>pes</b> = 2 kočky = 4</li><li>🐐 <b>koza</b> = husa + kočka = 5</li></ul>
+<p>Sečti sílu každého družstva. Rozdíl ukáže, kolik myšek (nebo které zvířátko) musí přiběhnout slabšímu družstvu na pomoc.</p>""",
+    ),
 }
 
 PRVOUKA = {

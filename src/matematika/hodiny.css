@@ -1,0 +1,22 @@
+.clockw{display:flex;justify-content:center;margin:6px 0}
+svg.clock.inter{cursor:grab;touch-action:none}
+svg.clock .grab{stroke-width:9;filter:drop-shadow(0 0 3px rgba(79,124,255,.6))}
+.hb{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.hb .clockw{border-radius:50%;padding:4px}
+.hb input.ok~.clockw{box-shadow:0 0 0 4px var(--ok,#1a9e5c)}
+.hb input.bad~.clockw{box-shadow:0 0 0 4px #e5484d}
+.cbtns{display:flex;flex-direction:column;gap:8px;font-weight:800;font-size:.9rem;color:var(--muted)}
+.cbtns button{font:inherit;font-weight:900;width:38px;height:34px;margin-left:4px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.tip{text-align:center;font-size:.8rem;color:var(--muted);font-weight:700;margin:4px 0 0}
+input.num.hid{display:none}
+.hpick .picks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.hpick .pick{font:inherit;font-weight:800;font-size:1.05rem;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer}
+.hpick .pick.on{border-color:var(--c);background:#f1ecff}
+.hpick input.ok~.picks .pick.on,.hpick:has(input.ok) .pick.on{border-color:var(--ok,#1a9e5c);background:#e3f7ec}
+.hpick:has(input.bad) .pick.on{border-color:#e5484d;background:#fff1f1}
+.digi{display:inline-block;font-family:"Courier New",monospace;font-weight:900;font-size:1.5rem;background:#23283a;color:#7dffb0;border-radius:8px;padding:0 10px;letter-spacing:1px;vertical-align:middle}
+.digin{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;background:#23283a;border-radius:14px;padding:10px 16px;width:max-content;margin-inline:auto}
+.digin b{color:#7dffb0;font-size:2rem}
+.digin input.num{width:64px;font-family:"Courier New",monospace;font-size:1.6rem}
+.kdy{font-weight:900;color:var(--c)}
+.slovy{color:var(--c)}

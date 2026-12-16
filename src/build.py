@@ -74,6 +74,17 @@ PROSTREDI = {
 <li>Věky: <i>o 4 roky mladší</i> = odečti 4. <i>Měla 25 let, když se narodila Ema</i> = maminka je o 25 let starší. <i>Dvakrát starší</i> = dvakrát tolik let.</li></ul>
 <p>Na úrovni ⭐ jsou jen vztahy, od ⭐⭐ i věky.</p>""",
     ),
+    "hodiny": dict(
+        TITLE="Hodiny", EMOJI="🕒", COLOR="#8a5cf6", SUFFIX="Matematika",
+        L1="⭐ celé a půl", L2="⭐⭐ i čtvrt", L3="⭐⭐⭐ i odpoledne",
+        INTRO="Čtení a nastavování ručičkových hodin, digitální čas – celá, čtvrt, půl, tři čtvrtě.",
+        HELP="""<p><b>Velká ručička</b> ukazuje minuty, <b>malá ručička</b> hodiny.</p>
+<ul><li>Velká ručička nahoře na 12 – <b>celá</b> hodina. Vpravo na 3 – <b>čtvrt</b>. Dole na 6 – <b>půl</b>. Vlevo na 9 – <b>tři čtvrtě</b>.</li>
+<li>U čtvrt, půl a tři čtvrtě už malá ručička odešla od hodiny, která byla – a říkáme, na kterou hodinu <b>míří</b>.</li>
+<li>Digitální hodiny píšou hodiny, dvojtečku a minuty. Celá = :00, čtvrt = :15, půl = :30, tři čtvrtě = :45.</li>
+<li>Odpoledne a večer digitální hodiny počítají dál přes dvanáctku – k hodině na ciferníku přičti 12.</li></ul>
+<p>⭐ celé a půl · ⭐⭐ i čtvrt a tři čtvrtě · ⭐⭐⭐ i odpoledne a večer.</p>""",
+    ),
 }
 
 PRVOUKA = {
@@ -162,6 +173,7 @@ def main():
     tpl = (SRC / "_sablona.html").read_text(encoding="utf-8")
     for slug, meta in PROSTREDI.items():
         html = tpl
+        meta = {"SUFFIX": "Hejného matematika", "L1": "⭐ do 20", "L2": "⭐⭐ do 50", "L3": "⭐⭐⭐ do 100", **meta}
         for key, val in meta.items():
             html = html.replace("{{%s}}" % key, val)
         html = html.replace("{{EXTRA_CSS}}", (SRC / f"{slug}.css").read_text(encoding="utf-8"))

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{TITLE}} – Hejného matematika</title>
+<title>{{TITLE}} – {{SUFFIX}}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -60,9 +60,9 @@ input.num.small{width:50px;height:40px;font-size:1.1rem;border-radius:10px}
 
 <div class="top">
   <div class="levels" id="levels">
-    <button data-l="20" class="on">⭐ do 20</button>
-    <button data-l="50">⭐⭐ do 50</button>
-    <button data-l="100">⭐⭐⭐ do 100</button>
+    <button data-l="20" class="on">{{L1}}</button>
+    <button data-l="50">{{L2}}</button>
+    <button data-l="100">{{L3}}</button>
   </div>
   <div class="stats">
     <div class="stat"><b id="sOk">0</b>správně</div>
@@ -125,7 +125,7 @@ function check(){
   const ins=[...document.querySelectorAll('#task input[data-ans]')];
   if(ins.some(i=>i.value.trim()==='')){msg('Ještě nejsou vyplněná všechna okénka. ✏️','info');return}
   let bad=0;
-  ins.forEach(i=>{const ok=i.value.trim()===i.dataset.ans;i.classList.toggle('ok',ok);i.classList.toggle('bad',!ok);if(!ok)bad++});
+  ins.forEach(i=>{const v=i.value.trim(),a=i.dataset.ans,ok=v===a||(/^\d+$/.test(v)&&/^\d+$/.test(a)&&+v===+a);i.classList.toggle('ok',ok);i.classList.toggle('bad',!ok);if(!ok)bad++});
   if(!S.checked){S.all++;if(!bad){S.ok++;S.streak++}else S.streak=0;S.checked=true;stats()}
   if(!bad){document.querySelectorAll('#task .po').forEach(e=>e.classList.add('show'));msg(['Výborně! 🎉','Super, správně! ⭐','Paráda! 👏','Přesně tak! 🌟'][rint(0,3)],'ok');confetti()}
   else msg(bad===1?'Jedno okénko nesedí – oprav to červené.':`${bad} okénka nesedí – oprav ta červená.`,'bad');

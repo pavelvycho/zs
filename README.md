@@ -11,6 +11,7 @@ Interaktivní cvičení pro žáky základní školy. Běží přímo v prohlí�
 | Český jazyk | Význam slov | 2. třída | [cestina/vyznam-slov](https://pavelvycho.github.io/zs/cestina/vyznam-slov/) |
 | Český jazyk | Slovo, slabika, hláska | 2. třída | [cestina/slovo-slabika-hlaska](https://pavelvycho.github.io/zs/cestina/slovo-slabika-hlaska/) |
 | Český jazyk | Najdi chybu (pravopis) | 2. třída | [cestina/pravopis](https://pavelvycho.github.io/zs/cestina/pravopis/) |
+| Matematika | Hodiny | 2. třída | [matematika/hodiny](https://pavelvycho.github.io/zs/matematika/hodiny/) |
 | Matematika (Hejný) | Sousedé | 1.–3. třída | [matematika/sousede](https://pavelvycho.github.io/zs/matematika/sousede/) |
 | Matematika (Hejný) | Součtové trojúhelníky | 1.–3. třída | [matematika/soucetove-trojuhelniky](https://pavelvycho.github.io/zs/matematika/soucetove-trojuhelniky/) |
 | Matematika (Hejný) | Hadi | 1.–3. třída | [matematika/hadi](https://pavelvycho.github.io/zs/matematika/hadi/) |

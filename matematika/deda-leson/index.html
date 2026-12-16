@@ -199,8 +199,8 @@ function GEN(L){
   const type=rint(0,1);           // 0 = kdo přijde na pomoc slabšímu, 1 = kdo odejde ze silnějšího
   let L1,R1,d,t=0;
   do{L1=randTeam(a,b);R1=randTeam(a,b);d=sila(L1)-sila(R1);t++}
-  while(t<300&&(d===0||Math.abs(d)>5||(type===1&&!(d>0?L1:R1).includes(Math.abs(d)-1))));
-  if(t>=300) return null;
+  while(t<3000&&(d===0||Math.abs(d)>5||(type===1&&!(d>0?L1:R1).includes(Math.abs(d)-1))||L1.some(i=>R1.includes(i))));
+  if(t>=3000) return null;   // družstva bez společného druhu zvířátka – jinak se úloha vyřeší jen „škrtáním“
   const ans=ZV[Math.abs(d)-1][0], q='<span class="zv add">?</span>';
   const k=Math.abs(d)-1, add=`<span class="zv new">${ZV[k][2]}<small>${ZV[k][0]}</small></span>`;
   const po=(l,r)=>`<div class="po"><p>Teď jsou obě družstva stejně silná:</p><div class="eqb">${l}<span class="eq">=</span>${r}</div></div>`;

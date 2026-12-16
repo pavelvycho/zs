@@ -86,6 +86,50 @@ CESTINA = {
         INTRO="Hledej chyby ve větách, doplň zapomenuté čárky a háčky, i/y, písmena na konci slov a velká písmena."),
 }
 
+import re
+def scope_css(css, scope):
+    """Před každý selektor přidá .scope, ať se styly prostředí v testu nepřebíjejí."""
+    out, i = [], 0
+    def pref(sel):
+        return ",".join(f".{scope} {s.strip()}" for s in sel.split(","))
+    while i < len(css):
+        while i < len(css) and css[i].isspace():
+            i += 1
+        if i >= len(css):
+            break
+        if css.startswith("@media", i):
+            j = css.index("{", i); depth, k = 1, j + 1
+            while depth:
+                depth += {"{": 1, "}": -1}.get(css[k], 0); k += 1
+            out.append(css[i:j + 1] + scope_css(css[j + 1:k - 1], scope) + "}"); i = k
+        else:
+            j = css.find("{", i)
+            if j < 0: break
+            k = css.index("}", j)
+            sel = css[i:j].strip()
+            if sel: out.append(pref(sel) + css[j:k + 1])
+            i = k + 1
+    return "\n".join(out)
+
+def build_test():
+    src = ROOT / "src" / "matematika"
+    tpl = (src / "_test.html").read_text(encoding="utf-8")
+    envs = ["sousede", "soucetove-trojuhelniky", "hadi", "autobus", "krokovani", "pavuciny", "deda-leson"]
+    css, js, reg = [], [], []
+    for slug in envs:
+        css.append(scope_css((src / f"{slug}.css").read_text(encoding="utf-8"), f"env-{slug}"))
+        code = (src / f"{slug}.js").read_text(encoding="utf-8")
+        fn = "GEN_" + slug.replace("-", "_")
+        js.append(f"const {fn}=(function(){{\n{code}\nif(typeof pickAnimal!=='undefined')window.pickAnimal=pickAnimal;\nreturn GEN;}})();")
+        m = PROSTREDI[slug]
+        reg.append(f'{{slug:"{slug}",title:"{m["TITLE"]}",color:"{m["COLOR"]}",gen:{fn}}}')
+    js.append("const ENVS=[" + ",".join(reg) + "];")
+    html = tpl.replace("{{ENV_CSS}}", "\n".join(css)).replace("{{ENV_JS}}", "\n".join(js))
+    out = ROOT / "matematika" / "smiseny-test" / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+    print("✓", out.relative_to(ROOT))
+
 def build_prvouka():
     src = ROOT / "src" / "prvouka"
     tpl = (src / "_sablona.html").read_text(encoding="utf-8")
@@ -115,6 +159,7 @@ def main():
         out.write_text(html, encoding="utf-8")
         print("✓", out.relative_to(ROOT))
     build_prvouka()
+    build_test()
 
 if __name__ == "__main__":
     main()

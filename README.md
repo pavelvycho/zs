@@ -18,6 +18,7 @@ Interaktivní cvičení pro žáky základní školy. Běží přímo v prohlí�
 | Matematika (Hejný) | Krokování | 1.–3. třída | [matematika/krokovani](https://pavelvycho.github.io/zs/matematika/krokovani/) |
 | Matematika (Hejný) | Pavučiny | 2.–3. třída | [matematika/pavuciny](https://pavelvycho.github.io/zs/matematika/pavuciny/) |
 | Matematika (Hejný) | Děda Lesoň | 1.–3. třída | [matematika/deda-leson](https://pavelvycho.github.io/zs/matematika/deda-leson/) |
+| Matematika (Hejný) | Smíšený test | 2. třída | [matematika/smiseny-test](https://pavelvycho.github.io/zs/matematika/smiseny-test/) |
 | Prvouka | Ovoce a zelenina | 2. třída | [prvouka/ovoce-zelenina](https://pavelvycho.github.io/zs/prvouka/ovoce-zelenina/) |
 | Prvouka | Zvířata v zimě | 2. třída | [prvouka/zvirata-v-zime](https://pavelvycho.github.io/zs/prvouka/zvirata-v-zime/) |
 | Prvouka | Čas a kalendář | 2. třída | [prvouka/cas-kalendar](https://pavelvycho.github.io/zs/prvouka/cas-kalendar/) |
@@ -76,6 +77,7 @@ Slova jsou v souboru `cestina/slovo-slabika-hlaska/index.html` v bloku **DATABÁ
 - Každá úloha jde jednoznačně dopočítat – generátor to před zobrazením ověří.
 
 Zdroje trenažérů jsou ve složce `src/matematika/` (společná šablona `_sablona.html` + generátor `<prostředí>.js` + styl `<prostředí>.css`).
+Smíšený test (`matematika/smiseny-test/`) skládá stejné generátory dohromady; šablona je `src/matematika/_test.html`.
 Po úpravě stránky znovu sestavíte příkazem `python3 src/build.py`.
 
 ## Nahlásit chybu / námět

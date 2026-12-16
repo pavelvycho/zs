@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smíšený test – Hejného matematika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+
+:root{--bg:#f2f7ff;--card:#fff;--ink:#23283a;--muted:#687089;--line:#dde5f2;--c:#4f7cff;
+  --ok:#21a366;--okbg:#e6f7ee;--bad:#e5484d;--badbg:#fdeceb;--given:#eef3fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:20px;line-height:1.45}
+.wrap{max-width:900px;margin:0 auto;padding:22px 16px 120px}
+.back{display:inline-block;color:var(--muted);font-weight:700;text-decoration:none;margin-bottom:6px}
+header{text-align:center;margin-bottom:16px}
+header h1{font-size:2.1rem;font-weight:900;margin:.1em 0}
+header p{margin:0;color:var(--muted);font-size:1rem}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin:16px 0}
+.levels{display:flex;gap:6px;background:#fff;padding:5px;border-radius:14px;border:2px solid var(--line)}
+.levels button{font:inherit;font-weight:800;font-size:.95rem;border:none;background:transparent;padding:6px 12px;border-radius:10px;cursor:pointer;color:var(--muted)}
+.levels button.on{background:var(--c);color:#fff}
+.stats{display:flex;gap:8px}
+.stat{background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 12px;font-weight:800;font-size:.95rem;text-align:center}
+.stat b{display:block;font-size:1.3rem;color:var(--c);line-height:1.1}
+.card{background:var(--card);border-radius:24px;padding:24px 20px;border-top:8px solid var(--c);box-shadow:0 2px 0 var(--line),0 8px 24px rgba(30,50,90,.07);min-height:260px}
+.zadani{font-weight:800;margin:0 0 18px;text-align:center}
+.zadani .hl{display:inline-block;background:var(--c);color:#fff;border-radius:10px;padding:0 10px}
+.num{font:inherit;font-weight:900;font-size:1.35rem;width:62px;height:54px;text-align:center;border-radius:14px;display:inline-grid;place-items:center;vertical-align:middle}
+span.num{background:var(--given);border:2px solid var(--line)}
+input.num{border:3px dashed #a9b7d0;background:#fff;color:#2457d6;outline:none;padding:0}
+input.num:focus{border-style:solid;border-color:var(--c)}
+input.num.ok{border:3px solid var(--ok);background:var(--okbg);color:var(--ok)}
+input.num.bad{border:3px solid var(--bad);background:var(--badbg);color:var(--bad)}
+input.num.small{width:50px;height:40px;font-size:1.1rem;border-radius:10px}
+.msg{min-height:34px;text-align:center;font-weight:800;margin-top:18px;font-size:1.1rem}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.info{color:var(--muted)}
+.help{margin-top:16px;background:#fff;border-radius:18px;border:2px solid var(--line);padding:4px 18px}
+.help summary{cursor:pointer;font-weight:800;padding:10px 0}
+.help p,.help li{color:var(--muted);font-size:1rem}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(242,247,255,.94);backdrop-filter:blur(6px);border-top:2px solid var(--line);padding:12px 16px;display:flex;gap:10px;justify-content:center;z-index:50}
+.btn{font:inherit;font-weight:900;font-size:1.05rem;padding:12px 24px;border-radius:16px;border:none;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.btn.main{background:var(--c);color:#fff}
+.btn.soft{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.confetti{position:fixed;top:-20px;font-size:26px;pointer-events:none;z-index:300;animation:fall 1.6s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@media (max-width:600px){body{font-size:18px}.num{width:52px;height:48px;font-size:1.2rem}}
+
+.task{margin:18px 0;min-height:0}
+.task h2{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:1.2rem;font-weight:900}
+.task h2 .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tc);color:#fff;flex:none}
+.task h2 .pts{margin-left:auto;font-size:.9rem;padding:3px 12px;border-radius:999px;background:#eef2fa;color:var(--muted)}
+.task h2 .pts.done{background:var(--okbg);color:var(--ok)}
+.task .show{display:none;margin:10px auto 0;font:800 .9rem Nunito,sans-serif;border:2px dashed var(--ok);color:var(--ok);background:#fff;border-radius:12px;padding:6px 12px;cursor:pointer}
+.task.wrong .show{display:block}
+input.num.shown{border:3px dashed var(--ok)!important;background:var(--okbg)!important;color:var(--ok)!important}
+.result{display:none;text-align:center;background:#fff;border-radius:22px;padding:22px;margin:18px 0;border:3px solid var(--c)}
+.result.show{display:block}.result .big{font-size:2.3rem;font-weight:900;margin:0}.result .stars{font-size:2rem}.result p{color:var(--muted);margin:6px 0}
+.testno{color:var(--muted);font-weight:800;margin-top:6px}
+.overlay{position:fixed;inset:0;background:rgba(30,40,60,.45);display:none;place-items:center;z-index:200;padding:16px}
+.overlay.show{display:grid}.dialog{background:#fff;border-radius:22px;padding:24px;max-width:380px;text-align:center}
+.dialog p{margin:0 0 16px;font-weight:700}.dialog .btns{display:flex;gap:10px;justify-content:center}
+.env-sousede .row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.env-soucetove-trojuhelniky .tri{display:flex;flex-direction:column;align-items:center;gap:10px}
+.env-soucetove-trojuhelniky .trow{display:flex;gap:12px}
+.env-hadi .snake{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;row-gap:18px}
+.env-hadi .circ .num{border-radius:50%;width:62px;height:62px}
+.env-hadi .arr{display:inline-flex;flex-direction:column;align-items:center;margin:0 2px;min-width:64px}
+.env-hadi .arr .lbl{font-weight:900;color:var(--c);font-size:1.1rem;display:inline-flex;align-items:center;gap:2px;min-height:40px}
+.env-hadi .arr .line{font-size:2rem;line-height:.6;color:#9aa7c0}
+@media (max-width:600px){.env-hadi .circ .num{width:52px;height:52px}
+.env-hadi .arr{min-width:52px}}
+.env-autobus .tw{overflow-x:auto}
+.env-autobus .bus{display:grid;grid-template-columns:110px repeat(10,36px);gap:6px 0;margin:0 auto;width:max-content;align-items:center}
+.env-autobus .bus>div{display:flex;justify-content:center}
+.env-autobus .bus .h{font-weight:900;font-size:1.1rem;color:var(--c)}
+.env-autobus .bus .l{grid-column:1;justify-content:flex-start;font-weight:800;color:var(--muted);padding-right:8px}
+.env-autobus .bus .jc{background:#fff6ea;border-radius:12px;padding:3px 0}
+@media (max-width:600px){.env-autobus .bus{grid-template-columns:86px repeat(10,29px)}}
+.env-krokovani .krok{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.env-krokovani .lab{display:block;font-size:.8rem;font-weight:800;color:var(--muted);text-align:center}
+.env-krokovani .krok>span{display:inline-flex;flex-direction:column;align-items:center}
+.env-krokovani .krok .povel{flex-direction:row;align-items:center;gap:6px;background:#f6f8fd;border:2px solid var(--line);border-radius:14px;padding:8px 12px;flex-wrap:wrap;justify-content:center}
+.env-krokovani .arr{font-size:1.7rem;font-weight:900;letter-spacing:-2px;display:inline-flex;align-items:center;gap:6px}
+.env-krokovani .arr.f{color:#21a366}
+.env-krokovani .arr.b{color:#e5484d}
+.env-krokovani .sep{font-size:1.6rem;color:#9aa7c0}
+.env-krokovani .osa{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin:0 0 16px}
+.env-krokovani .tick{display:flex;flex-direction:column;align-items:center;width:30px}
+.env-krokovani .tick i{font-style:normal;height:26px;font-size:1.3rem}
+.env-krokovani .tick b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e8eefb;font-size:.8rem}
+.env-krokovani .tick.st b{background:var(--c);color:#fff}
+.env-pavuciny .web{position:relative;width:340px;height:300px;margin:0 auto}
+.env-pavuciny .web svg{position:absolute;inset:0}
+.env-pavuciny .node{position:absolute;transform:translate(-50%,-50%)}
+.env-pavuciny .node .num{border-radius:50%;width:58px;height:58px}
+.env-pavuciny .pw{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.env-pavuciny .legend{display:flex;flex-direction:column;gap:10px}
+.env-pavuciny .lg{display:flex;align-items:center;gap:2px}
+.env-pavuciny .lg span.num{width:50px;height:40px;font-size:1.1rem;border-radius:50%}
+.env-pavuciny .lg input.num.small{border-radius:50%}
+.env-pavuciny .pw .web{margin:0}
+.env-deda-leson .leg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:-6px 0 14px}
+.env-deda-leson .rel{display:inline-flex;align-items:center;gap:2px;background:#faf8ff;border:1px solid var(--line);border-radius:12px;padding:2px 8px}
+.env-deda-leson .rel b{font-size:1.2rem;color:var(--muted);margin:0 4px}
+.env-deda-leson .u{font-weight:800;color:var(--muted);font-size:.95rem}
+.env-deda-leson .zv{display:inline-flex;flex-direction:column;align-items:center;min-width:46px}
+.env-deda-leson .zv small{font-size:.65rem;font-weight:800;color:var(--muted);line-height:1}
+.env-deda-leson .rel .zv small{display:none}
+.env-deda-leson .zv.add{justify-content:center;font-size:1.6rem;font-weight:900;color:var(--c);border:2px dashed var(--c);border-radius:12px;min-height:46px}
+.env-deda-leson .team{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;align-items:center;padding:8px 12px;min-width:120px}
+.env-deda-leson .eqb{display:flex;align-items:stretch;justify-content:center;margin:8px auto;background:#f6ec9a;border:2px solid #2b2a35;border-radius:4px;width:max-content;max-width:100%;flex-wrap:wrap}
+.env-deda-leson .eqb .eq{display:flex;align-items:center;padding:0 16px;background:#fff;border-left:2px solid #2b2a35;border-right:2px solid #2b2a35;font-size:1.8rem;font-weight:900}
+.env-deda-leson .lesC{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px}
+.env-deda-leson .picks{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.env-deda-leson .pick{font:inherit;background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 6px 4px;cursor:pointer}
+.env-deda-leson .pick.on{border-color:var(--c);background:#f2ecff}
+.env-deda-leson input.num.wide{width:110px;font-size:1.1rem}
+.env-deda-leson input.num.wide::placeholder{text-align:center;color:#a9b7d0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="../../">← Všechna cvičení</a>
+  <div style="font-size:2.4rem">🧮</div>
+  <h1>Smíšený test</h1>
+  <p>Úlohy ze všech prostředí Hejného matematiky. Na konci stiskni <b>Zkontrolovat</b>.</p>
+  <div class="testno">Test č. <span id="testNo"></span></div>
+</header>
+<div class="top">
+  <div class="levels" id="levels">
+    <button data-l="20">⭐ do 20</button><button data-l="50">⭐⭐ do 50</button><button data-l="100">⭐⭐⭐ do 100</button>
+  </div>
+</div>
+<div id="tasks"></div>
+<div class="result" id="result"><p class="big" id="resPts"></p><div class="stars" id="resStars"></div><p id="resMsg"></p></div>
+</div>
+<div class="bar">
+  <button class="btn soft" id="newTest">🎲 Nový test</button>
+  <button class="btn main" id="check">✔ Zkontrolovat</button>
+</div>
+<div class="overlay" id="ovMiss"><div class="dialog"><p id="missText"></p>
+  <div class="btns"><button class="btn soft" id="missBack">Doplním</button><button class="btn main" id="missGo">Zkontrolovat i tak</button></div></div></div>
+<script>
+/* ---------- společný základ trenažérů ---------- */
+const $=s=>document.querySelector(s);
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cell=(v,hidden,cls='')=>hidden?`<input class="num ${cls}" inputmode="numeric" autocomplete="off" maxlength="3" data-ans="${v}">`:`<span class="num ${cls}">${v}</span>`;
+
+/* Řešitelnost: rovnice tvaru Σ koef·x = k. Opakovaně dopočítává rovnice
+   s jedinou neznámou. Vrací true, když jde dopočítat všechno. */
+function solvable(n,eqs,known){
+  const K=new Set(known);let changed=true;
+  while(changed){changed=false;
+    for(const e of eqs){const un=e.t.filter(([i])=>!K.has(i));if(un.length===1){K.add(un[0][0]);changed=true}}}
+  return K.size===n;
+}
+/* vybere skrytá políčka tak, aby úloha šla jednoznačně dopočítat */
+function pickHidden(n,eqs,hideCount,allowed){
+  allowed=allowed||[...Array(n).keys()];
+  for(let t=0;t<400;t++){
+    const hid=new Set(shuffle(allowed).slice(0,hideCount));
+    const known=[...Array(n).keys()].filter(i=>!hid.has(i));
+    if(solvable(n,eqs,known)) return hid;
+  }
+  return null;
+}
+
+
+/* ---------- generátory jednotlivých prostředí ---------- */
+const GEN_sousede=(function(){
+// SOUSEDÉ: součet každých tří sousedních čísel je stejný → čísla se opakují po třech
+function GEN(L){
+  const n=8;
+  const Sum=rint(L===20?5:L===50?12:25, L);
+  const a=rint(0,Sum), b=rint(0,Sum-a), p=shuffle([a,b,Sum-a-b]);
+  if(p.filter(x=>x===0).length>1) return null;          // max. jedna nula
+  const off=rint(0,2), v=[...Array(n)].map((_,i)=>p[(i+off)%3]);
+  const eqs=[];for(let i=0;i+2<n;i++)eqs.push({t:[[i,1],[i+1,1],[i+2,1]]});
+  const hid=pickHidden(n,eqs,L===20?n-3:rint(n-3,n-2));
+  if(!hid) return null;
+  return `<p class="zadani">Součet každých <b>tří sousedů</b> je <span class="hl">${Sum}</span>.</p>
+  <div class="row">${v.map((x,i)=>cell(x,hid.has(i))).join('')}</div>`;
+}
+
+if(typeof pickAnimal!=='undefined')window.pickAnimal=pickAnimal;
+return GEN;})();
+const GEN_soucetove_trojuhelniky=(function(){
+// SOUČTOVÉ TROJÚHELNÍKY: každé číslo je součtem dvou čísel nad ním
+function GEN(L){
+  const size=L===20?3:(L===50?rint(3,4):4);
+  let top,bottom,t=0;
+  do{top=[...Array(size)].map(()=>rint(0,Math.ceil(L/(size===3?3:6))));
+     const w=size===3?[1,2,1]:[1,3,3,1];bottom=top.reduce((s,x,i)=>s+w[i]*x,0);t++}
+  while((bottom>L||bottom<L/3)&&t<500);
+  if(bottom>L) return null;
+  const rows=[top];for(let r=1;r<size;r++){const p=rows[r-1];rows.push(p.slice(0,-1).map((x,i)=>x+p[i+1]))}
+  const id=[];let c=0;rows.forEach((row,r)=>{id[r]=row.map(()=>c++)});
+  const eqs=[];for(let r=1;r<size;r++)rows[r].forEach((_,i)=>eqs.push({t:[[id[r][i],1],[id[r-1][i],-1],[id[r-1][i+1],-1]]}));
+  const hid=pickHidden(c,eqs,size===3?3:rint(5,6));
+  if(!hid) return null;
+  return `<p class="zadani">Každé číslo je <b>součtem dvou čísel nad ním</b>.</p>
+  <div class="tri">${rows.map((row,r)=>`<div class="trow">${row.map((x,i)=>cell(x,hid.has(id[r][i]))).join('')}</div>`).join('')}</div>`;
+}
+
+if(typeof pickAnimal!=='undefined')window.pickAnimal=pickAnimal;
+return GEN;})();
+const GEN_hadi=(function(){
+// HADI (jako v učebnici): na šipce je vždy +číslo; šipka míří k většímu číslu (proti šipce se odčítá)
+function GEN(L){
+  const n=L===20?4:5, kmax=L===20?9:L===50?15:30;
+  const v=[rint(0,L)],k=[],s=[];
+  for(let i=0;i<n;i++){
+    let ok=false;
+    for(let t=0;t<50&&!ok;t++){const kk=rint(1,kmax),ss=Math.random()<.5?1:-1,nx=v[i]+ss*kk;
+      if(nx>=0&&nx<=L){k.push(kk);s.push(ss);v.push(nx);ok=true}}
+    if(!ok) return null;
+  }
+  // proměnné: kroužky 0..n, šipky n+1..2n+1
+  const N=2*n+1,eqs=[];for(let i=0;i<n;i++)eqs.push({t:[[i+1,1],[i,-1],[n+1+i,-s[i]]]});
+  const hc=L===20?2:rint(2,3), hk=L===20?0:L===50?rint(0,1):1;
+  let hid=null;
+  for(let t=0;t<300&&!hid;t++){
+    const h=new Set([...shuffle([...Array(n+1).keys()]).slice(0,hc),...shuffle([...Array(n).keys()].map(i=>n+1+i)).slice(0,hk)]);
+    if(solvable(N,eqs,[...Array(N).keys()].filter(i=>!h.has(i)))) hid=h;
+  }
+  if(!hid) return null;
+  let h='';
+  for(let i=0;i<=n;i++){
+    h+=`<span class="circ">${cell(v[i],hid.has(i))}</span>`;
+    if(i<n) h+=`<span class="arr"><span class="lbl">+${hid.has(n+1+i)?cell(k[i],true,'small'):k[i]}</span><span class="line">${s[i]>0?'⟶':'⟵'}</span></span>`;
+  }
+  return `<p class="zadani">Doplň čísla do <b>kroužků</b>${hk?' i <b>na šipku</b>':''}.</p><div class="snake">${h}</div>`;
+}
+
+if(typeof pickAnimal!=='undefined')window.pickAnimal=pickAnimal;
+return GEN;})();
+const GEN_autobus=(function(){
+// AUTOBUS (jako v učebnici): řádky vystoupili / nastoupili / jeli; „jeli“ je mezi zastávkami
+function GEN(L){
+  const st=['A','B','C','D','E'],cap=L;
+  const out=[0],inn=[],jeli=[];
+  inn[0]=rint(2,Math.round(cap*.6));jeli[0]=inn[0];           // A→B
+  for(let i=1;i<=3;i++){
+    out[i]=rint(jeli[i-1]>0?1:0,jeli[i-1]);
+    inn[i]=rint(0,cap-(jeli[i-1]-out[i]));
+    jeli[i]=jeli[i-1]-out[i]+inn[i];                           // B→C, C→D, D→E
+  }
+  if(jeli[3]<1) return null;
+  out[4]=jeli[3];inn[4]=0;                                     // konečná: všichni vystoupí
+  const V={},vals=[];const add=(k,x)=>{V[k]=vals.length;vals.push(x)};
+  for(let i=0;i<5;i++){add('o'+i,out[i]);add('n'+i,inn[i])}
+  for(let i=0;i<4;i++)add('j'+i,jeli[i]);
+  const eqs=[{t:[[V.o0,1]]},{t:[[V.n4,1]]},{t:[[V.j0,1],[V.n0,-1],[V.o0,1]]}];
+  for(let i=1;i<=3;i++)eqs.push({t:[[V['j'+i],1],[V['j'+(i-1)],-1],[V['o'+i],1],[V['n'+i],-1]]});
+  eqs.push({t:[[V.o4,1],[V.j3,-1],[V.n4,-1]]});
+  const hid=pickHidden(vals.length,eqs,L===20?4:L===50?5:6);
+  if(!hid) return null;
+  const c=k=>cell(vals[V[k]],hid.has(V[k]));
+  return `<p class="zadani">Autobus jede ze zastávky <b>A</b> na konečnou <b>E</b>. Na konečné vystoupí všichni. Doplň <b>tabulku</b>.</p>
+  <div class="tw"><div class="bus">
+    <div class="h l"></div>${st.map((x,i)=>`<div class="h" style="grid-column:${2+2*i}/span 2">${x}</div>`).join('')}
+    <div class="l">vystoupili</div>${st.map((_,i)=>`<div style="grid-column:${2+2*i}/span 2">${c('o'+i)}</div>`).join('')}
+    <div class="l">nastoupili</div>${st.map((_,i)=>`<div style="grid-column:${2+2*i}/span 2">${c('n'+i)}</div>`).join('')}
+    <div class="l j">jeli</div>${[0,1,2,3].map(i=>`<div class="jc" style="grid-column:${3+2*i}/span 2">${c('j'+i)}</div>`).join('')}
+  </div></div>`;
+}
+
+if(typeof pickAnimal!=='undefined')window.pickAnimal=pickAnimal;
+return GEN;})();
+const GEN_krokovani=(function(){
+// KROKOVÁNÍ: panáček chodí po číselné ose; → krok vpřed (o 1 víc), ← krok vzad (o 1 míň)
+function GEN(L){
+  const gmax=L===20?6:9, ng=rint(2,3), groups=[];
+  let dir=Math.random()<.5?1:-1;
+  for(let i=0;i<ng;i++){groups.push([dir,rint(1,gmax)]);dir=-dir}
+  const total=groups.reduce((s,[d,c])=>s+d*c,0);
+  // start tak, aby celá cesta zůstala v 0..L
+  let pos=0,mn=0,mx=0;groups.forEach(([d,c])=>{pos+=d*c;mn=Math.min(mn,pos);mx=Math.max(mx,pos)});
+  if(mx-mn>L) return null;
+  const start=rint(-mn,L-mx), end=start+total;
+  const type=rint(0,2), hideG=rint(0,ng-1);
+  const arrows=(d,c)=>`<span class="arr ${d>0?'f':'b'}">${(d>0?'→':'←').repeat(c)}</span>`;
+  const povel=groups.map(([d,c],i)=>type===2&&i===hideG?`<span class="arr ${d>0?'f':'b'}">${d>0?'→':'←'} × ${cell(c,true,'small')}</span>`:arrows(d,c)).join('<span class="sep">│</span>');
+  let q,a,b;
+  if(type===0){q=`Stojíš na čísle <span class="hl">${start}</span>. Kde skončíš?`;a=`<span class="lab">Začátek</span> <span class="num">${start}</span>`;b=`<span class="lab">Konec</span> ${cell(end,true)}`}
+  else if(type===1){q=`Skončil jsi na čísle <span class="hl">${end}</span>. Kde jsi začal?`;a=`<span class="lab">Začátek</span> ${cell(start,true)}`;b=`<span class="lab">Konec</span> <span class="num">${end}</span>`}
+  else{q=`Začal jsi na <span class="hl">${start}</span> a skončil na <span class="hl">${end}</span>. Kolik šipek chybí?`;a=`<span class="lab">Začátek</span> <span class="num">${start}</span>`;b=`<span class="lab">Konec</span> <span class="num">${end}</span>`}
+  // číselná osa jen na nejnižší úrovni
+  let osa='';
+  if(L===20){const lo=Math.max(0,Math.min(start,start+mn)-1),hi=Math.min(L,Math.max(start+mx,end)+1);
+    osa=`<div class="osa">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(n=>`<span class="tick${n===start&&type!==1?' st':''}"><i>${n===start&&type!==1?'🧒':''}</i><b>${n}</b></span>`).join('')}</div>`}
+  return `<p class="zadani">${q}</p>${osa}<div class="krok">${a}<span class="povel">${povel}</span>${b}</div>`;
+}
+
+if(typeof pickAnimal!=='undefined')window.pickAnimal=pickAnimal;
+return GEN;})();
+const GEN_pavuciny=(function(){
+// PAVUČINY: šipka vede od menšího čísla k většímu; každá barva šipky znamená stejné +číslo
+function GEN(L){
+  const n=L===20?5:6, kmax=L===20?5:L===50?10:20, nc=L===20?2:3;
+  const ks=[];while(ks.length<nc){const k=rint(1,kmax);if(!ks.includes(k))ks.push(k)}
+  const v=[rint(0,L)], E=[];
+  for(let i=1;i<n;i++){let ok=false;
+    for(let t=0;t<60&&!ok;t++){const j=rint(0,i-1),c=rint(0,nc-1),sg=Math.random()<.5?1:-1,x=v[j]+sg*ks[c];
+      if(x>=0&&x<=L&&!v.includes(x)){v.push(x);E.push(sg>0?[j,i,c]:[i,j,c]);ok=true}}
+    if(!ok) return null}
+  // pár šipek navíc, kde rozdíl náhodou sedí na některou barvu
+  const has=(a,b)=>E.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));let extra=0;
+  for(let a=0;a<n&&extra<1;a++)for(let b=0;b<n&&extra<1;b++){if(a===b||has(a,b))continue;const c=ks.indexOf(v[b]-v[a]);if(c>=0&&Math.random()<.6){E.push([a,b,c]);extra++}}
+  const used=[...new Set(E.map(e=>e[2]))].sort();
+  // proměnné: uzly 0..n-1, barvy n+c; rovnice: cíl − začátek − barva = 0
+  const N=n+nc,eqs=E.map(([a,b,c])=>({t:[[b,1],[a,-1],[n+c,-1]]}));
+  nc>used.length&&[...Array(nc).keys()].filter(c=>!used.includes(c)).forEach(c=>eqs.push({t:[[n+c,1]]}));
+  const hideCol=L===20?0:L===50?1:used.length;
+  let hid=null;
+  for(let t=0;t<400&&!hid;t++){
+    const hc=shuffle(used).slice(0,hideCol).map(c=>n+c);
+    const giveN=L===20?rint(1,2):L===50?2:rint(2,3);
+    const hn=shuffle([...Array(n).keys()]).slice(giveN);
+    const h=new Set([...hc,...hn]);
+    if(solvable(N,eqs,[...Array(N).keys()].filter(i=>!h.has(i))))hid=h;
+  }
+  if(!hid) return null;
+  // rozmístění na kruhu
+  const W=340,H=300,cx=170,cy=150,R=116;
+  // vyber rozmístění s nejmenším křížením šipek a bez šipek těsně kolem cizích kroužků
+  const cross=(a,b,c,d)=>{const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
+  const segDist=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+  let P=null,best=1e9;
+  for(let t=0;t<120;t++){const order=shuffle([...Array(n).keys()]),Q=[];
+    order.forEach((node,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;Q[node]=[cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+    let sc=0;
+    for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const [a,b]=E[i],[c,d]=E[j];if(a===c||a===d||b===c||b===d)continue;if(cross(Q[a],Q[b],Q[c],Q[d]))sc+=10}
+    E.forEach(([a,b])=>{for(let k=0;k<n;k++)if(k!==a&&k!==b&&segDist(Q[k],Q[a],Q[b])<36)sc+=25});
+    if(sc<best){best=sc;P=Q}if(best===0)break}
+  const COL=['#e5484d','#2d9cdb','#21a366'];
+  let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${COL.map((c,i)=>`<marker id="ah${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('')}</defs>`;
+  E.forEach(([a,b,c])=>{const [x1,y1]=P[a],[x2,y2]=P[b],dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy),r=32;
+    const sx=x1+dx/d*r,sy=y1+dy/d*r,ex=x2-dx/d*r,ey=y2-dy/d*r;
+    svg+=`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${COL[c]}" stroke-width="4" marker-end="url(#ah${c})"/>`});
+  svg+='</svg>';
+  const nodes=v.map((x,i)=>`<div class="node" style="left:${P[i][0]}px;top:${P[i][1]}px">${cell(x,hid.has(i))}</div>`).join('');
+  const legend=used.map(c=>`<div class="lg">${cell(ks[c],hid.has(n+c),'small')}<svg width="54" height="16"><line x1="2" y1="8" x2="42" y2="8" stroke="${COL[c]}" stroke-width="4" marker-end="url(#lgh${c})"/><defs><marker id="lgh${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${COL[c]}"/></marker></defs></svg></div>`).join('');
+  const zad=hideCol?'Doplň čísla do kroužků <b>i k šipkám</b> vlevo.':'Doplň čísla do kroužků.';
+  return `<p class="zadani">${zad} Šipka vede k většímu číslu. Číslo u barvy říká, o kolik je větší.</p>
+  <div class="pw"><div class="legend">${legend}</div><div class="web">${svg}${nodes}</div></div>`;
+}
+
+if(typeof pickAnimal!=='undefined')window.pickAnimal=pickAnimal;
+return GEN;})();
+const GEN_deda_leson=(function(){
+// DĚDA LESOŇ (jako v učebnici): zvířátka jsou symboly, děti pracují bez čísel.
+// Síly (jen pro výpočet, dětem se neukazují): myš 1, kočka 2, husa 3, pes 4, koza 5
+// Vztahy z učebnice: kočka = myš + myš, husa = kočka + myš, pes = kočka + kočka, koza = husa + kočka
+const SVG=(inner)=>`<svg viewBox="0 0 44 36" width="44" height="36" fill="none" stroke="#2b2a35" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const ZV=[
+ ["myš",1,SVG('<path d="M5 30 L36 30 L36 13 Z"/><circle cx="31" cy="13" r="6.5" fill="#fff"/>')],
+ ["kočka",2,SVG('<circle cx="22" cy="21" r="11" fill="#fff"/><path d="M14 13 L16 5 L20 11 M24 11 L28 5 L30 13"/>')],
+ ["husa",3,SVG('<path d="M6 19 L31 19 M24 12 L31 19 L24 26 M33 8 L33 30"/>')],
+ ["pes",4,SVG('<rect x="6" y="13" width="31" height="18" fill="#fff"/><path d="M25 13 L28 6 L31 13 L34 6 L37 13"/>')],
+ ["koza",5,SVG('<path d="M6 31 C9 17 18 8 34 6 M13 32 C16 20 24 12 38 11"/>')]
+];
+const zvire=(i)=>`<span class="zv" title="${ZV[i][0]}">${ZV[i][2]}<small>${ZV[i][0]}</small></span>`;
+const team=(t,extra='')=>`<span class="team">${t.map(i=>zvire(i)).join('')}${extra}</span>`;
+const sila=t=>t.reduce((s,i)=>s+ZV[i][1],0);
+function randTeam(a,b){return Array.from({length:rint(a,b)},()=>rint(0,4)).sort((x,y)=>x-y)}
+function pickAnimal(btn){const box=btn.closest('.lesC'),inp=box.querySelector('input');inp.value=btn.dataset.e;inp.classList.remove('ok','bad');
+  box.querySelectorAll('.pick').forEach(b=>b.classList.toggle('on',b===btn))}
+const picks=(ans,label)=>`<div class="lesC"><div class="picks">${ZV.map((z,i)=>`<button type="button" class="pick" data-e="${z[0]}" onclick="pickAnimal(this)">${zvire(i)}</button>`).join('')}</div>
+  <span class="u">${label}</span><input class="num wide" readonly data-ans="${ans}" placeholder="?"></div>`;
+const LEGEND=`<div class="leg">${[[1,[0,0]],[2,[1,0]],[3,[1,1]],[4,[2,1]]].map(([a,t])=>`<span class="rel">${zvire(a)}<b>=</b>${t.map(i=>zvire(i)).join('')}</span>`).join('')}</div>`;
+function GEN(L){
+  const [a,b]=L===20?[1,3]:L===50?[2,4]:[3,5];
+  const legend=L===20?LEGEND:'';
+  const type=rint(0,1);           // 0 = kdo přijde na pomoc slabšímu, 1 = kdo odejde ze silnějšího
+  let L1,R1,d,t=0;
+  do{L1=randTeam(a,b);R1=randTeam(a,b);d=sila(L1)-sila(R1);t++}
+  while(t<300&&(d===0||Math.abs(d)>5||(type===1&&!(d>0?L1:R1).includes(Math.abs(d)-1))));
+  if(t>=300) return null;
+  const ans=ZV[Math.abs(d)-1][0], q='<span class="zv add">?</span>';
+  if(type===0)
+    return `<p class="zadani">Které zvířátko má přijít <b>slabšímu družstvu</b> na pomoc, aby byla obě družstva stejně silná?</p>${legend}
+    <div class="eqb">${d<0?team(L1,q):team(L1)}<span class="eq">=</span>${d>0?team(R1,q):team(R1)}</div>${picks(ans,'Na pomoc přijde:')}`;
+  return `<p class="zadani">Které zvířátko má ze <b>silnějšího družstva odejít</b>, aby byla obě družstva stejně silná?</p>${legend}
+  <div class="eqb">${team(L1)}<span class="eq">=</span>${team(R1)}</div>${picks(ans,'Odejít má:')}`;
+}
+
+if(typeof pickAnimal!=='undefined')window.pickAnimal=pickAnimal;
+return GEN;})();
+const ENVS=[{slug:"sousede",title:"Sousedé",color:"#ff7a45",gen:GEN_sousede},{slug:"soucetove-trojuhelniky",title:"Součtové trojúhelníky",color:"#4f7cff",gen:GEN_soucetove_trojuhelniky},{slug:"hadi",title:"Hadi",color:"#21a366",gen:GEN_hadi},{slug:"autobus",title:"Autobus",color:"#f2994a",gen:GEN_autobus},{slug:"krokovani",title:"Krokování",color:"#9b51e0",gen:GEN_krokovani},{slug:"pavuciny",title:"Pavučiny",color:"#2d9cdb",gen:GEN_pavuciny},{slug:"deda-leson",title:"Děda Lesoň",color:"#9b51e0",gen:GEN_deda_leson}];
+
+/* ---------- test ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const RND=Math.random;let seed=0,L=20,first=null;
+function build(sd,l){
+  seed=sd;L=l;first=null;Math.random=mulberry32(sd*7+l);
+  document.querySelectorAll('#levels button').forEach(b=>b.classList.toggle('on',+b.dataset.l===l));
+  $('#testNo').textContent=sd;try{history.replaceState(null,'','#t'+sd+'-'+l)}catch(e){}
+  const order=[...ENVS.map((_,i)=>i),Math.floor(Math.random()*6)];
+  $('#tasks').innerHTML=order.map((ei,k)=>{const e=ENVS[ei];let h=null;for(let i=0;i<60&&!h;i++)h=e.gen(l);
+    return `<section class="card task env-${e.slug}" style="--tc:${e.color};border-top-color:${e.color}"><h2><span class="n">${k+1}</span>${e.title}<span class="pts"></span></h2>${h}<button type="button" class="show">👁 Ukázat správné řešení</button></section>`}).join('');
+  Math.random=RND;$('#result').classList.remove('show');window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.show');if(!b)return;
+  b.closest('.task').querySelectorAll('input.num.bad').forEach(i=>{i.value=i.dataset.ans;i.classList.remove('bad');i.classList.add('shown')})});
+document.addEventListener('input',e=>{if(e.target.matches('input.num')){e.target.value=e.target.value.replace(/[^0-9]/g,'');e.target.classList.remove('ok','bad','shown')}});
+function grade(){
+  let tot=0,max=0;
+  document.querySelectorAll('.task').forEach(t=>{let ok=0;const ins=[...t.querySelectorAll('input[data-ans]')];
+    ins.forEach(i=>{if(i.classList.contains('shown'))return;const g=i.value.trim()===i.dataset.ans;i.classList.toggle('ok',g);i.classList.toggle('bad',!g);if(g)ok++});
+    const p=t.querySelector('.pts');p.textContent=`${ok} / ${ins.length}`;p.classList.toggle('done',ok===ins.length);
+    t.classList.toggle('wrong',ok<ins.length);tot+=ok;max+=ins.length});
+  if(first===null)first=tot;
+  const p=first/max,g=p>=.9?1:p>=.74?2:p>=.52?3:p>=.3?4:5;
+  $('#resPts').textContent=`${first} z ${max} bodů`;$('#resStars').textContent=['','⭐⭐⭐⭐⭐','⭐⭐⭐⭐','⭐⭐⭐','⭐⭐','⭐'][g];
+  $('#resMsg').innerHTML=['','Výborně! Jsi jednička! 🎉','Moc hezké! Jen pár chybiček. 👍','Dobrá práce, ještě trochu procvičit. 💪','Zkus to ještě jednou, zvládneš to! 🙂','Nevadí – projdeme to spolu a zkusíme znovu. 🤗'][g]+
+    `<br><small>Známka (orientačně): <b>${g}</b> · Chyby jsou červeně – oprav je, nebo klikni na <b>Ukázat správné řešení</b>. Hodnotí se první pokus.${tot!==first?` Po opravě: <b>${tot} z ${max}</b>.`:''}</small>`;
+  $('#result').classList.add('show');if($('#result').scrollIntoView)$('#result').scrollIntoView({behavior:'smooth',block:'center'});
+}
+const tvar=n=>n===1?'1 okénko':n<5?`${n} okénka`:`${n} okének`;
+$('#check').onclick=()=>{const n=[...document.querySelectorAll('.task input[data-ans]')].filter(i=>i.value.trim()==='').length;
+  if(first===null&&n>0){$('#missText').textContent=`Ještě ti chybí vyplnit ${tvar(n)}. Chceš je doplnit, nebo test zkontrolovat i tak?`;$('#ovMiss').classList.add('show');return}grade()};
+$('#missBack').onclick=()=>$('#ovMiss').classList.remove('show');
+$('#missGo').onclick=()=>{$('#ovMiss').classList.remove('show');grade()};
+const ns=()=>1000+Math.floor(RND()*9000);
+$('#newTest').onclick=()=>build(ns(),L);
+$('#levels').onclick=e=>{const b=e.target.closest('button');if(b)build(ns(),+b.dataset.l)};
+const hm=(location.hash||'').match(/^#t(\d+)-(20|50|100)$/);
+build(hm?+hm[1]:ns(),hm?+hm[2]:20);
+</script>
+<script src="../../feedback.js?v=2"></script>
+</body>
+</html>

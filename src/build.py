@@ -58,9 +58,9 @@ PROSTREDI = {
     "deda-leson": dict(
         TITLE="Děda Lesoň", EMOJI="🐐", COLOR="#9b51e0",
         INTRO="Zvířátka dědy Lesoně se přetahují. Kdo má přijít na pomoc a kdo má odejít, aby byla družstva stejně silná?",
-        HELP="""<p>Jak silná jsou zvířátka (jako v pracovním sešitě):</p>
-<ul><li><b>kočka</b> je stejně silná jako <b>dvě myši</b>,</li><li><b>husa</b> jako <b>kočka a myš</b>,</li><li><b>pes</b> jako <b>dvě kočky</b>,</li><li><b>koza</b> jako <b>husa a kočka</b>.</li></ul>
-<p>Zvířátka můžeš nahrazovat slabšími, až jsou obě družstva z myší – pak je snadno porovnáš. Na úrovni ⭐ jsou vztahy nakreslené nad úlohou.</p>""",
+        HELP="""<p>Zvířátka seřazená podle síly – nahoře nejsilnější, dole nejslabší. Každé zvířátko je o jednu myš silnější než to pod ním.</p>
+<div class="ladder-slot"></div>
+<p>Zvířátka můžeš nahrazovat různými skupinkami, které jsou stejně silné – možností je víc, zkoušej. Na úrovni ⭐ je žebříček nakreslený i u úlohy.</p>""",
     ),
     "rodina": dict(
         TITLE="Rodina", EMOJI="👨‍👩‍👧‍👦", COLOR="#e5484d",

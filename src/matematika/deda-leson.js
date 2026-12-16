@@ -1,7 +1,7 @@
 // DĚDA LESOŇ (jako v učebnici): zvířátka jsou symboly, děti pracují bez čísel.
 // Síly (jen pro výpočet, dětem se neukazují): myš 1, kočka 2, husa 3, pes 4, koza 5
 // Symboly z učebnice: myš = klínek s ouškem, kočka = kolečko s oušky, husa = pařátko, pes = obdélník s oušky, koza = roh
-// Vztahy z učebnice: kočka = myš + myš, husa = kočka + myš, pes = kočka + kočka, koza = husa + kočka
+// Dětem ukazujeme jen žebříček (od nejsilnějšího nahoře), každé zvířátko je o jednu myš silnější než to pod ním.
 const SVG=(inner)=>`<svg viewBox="0 0 44 36" width="44" height="36" fill="none" stroke="#2b2a35" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 const ZV=[
  ["myš",1,SVG('<path d="M5 30 L36 30 L36 13 Z"/><circle cx="31" cy="13" r="6.5" fill="#fff"/>')],
@@ -18,7 +18,10 @@ function pickAnimal(btn){const box=btn.closest('.lesC'),inp=box.querySelector('i
   box.querySelectorAll('.pick').forEach(b=>b.classList.toggle('on',b===btn))}
 const picks=(ans,label)=>`<div class="lesC"><div class="picks">${ZV.map((z,i)=>`<button type="button" class="pick" data-e="${z[0]}" onclick="pickAnimal(this)">${zvire(i)}</button>`).join('')}</div>
   <span class="u">${label}</span><input class="num wide" readonly data-ans="${ans}"></div>`;
-const LEGEND=`<div class="leg">${[[1,[0,0]],[2,[1,0]],[3,[1,1]],[4,[2,1]]].map(([a,t])=>`<span class="rel">${zvire(a)}<b>=</b>${t.map(i=>zvire(i)).join('')}</span>`).join('')}</div>`;
+const LADDER=`<div class="ladder"><span class="lup">silnější ↑</span>${[4,3,2,1,0].map(i=>`<span class="lrow">${zvire(i)}</span>`).join('')}<span class="ldown">slabší ↓</span></div>`;
+const LEGEND=LADDER;
+if(typeof document!=='undefined'){const fill=()=>document.querySelectorAll('.ladder-slot').forEach(el=>{if(!el.innerHTML)el.innerHTML=LADDER});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill();}
 function GEN(L){
   const [a,b]=L===20?[1,3]:L===50?[2,4]:[3,5];
   const legend=L===20?LEGEND:'';

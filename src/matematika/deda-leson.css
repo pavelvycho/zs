@@ -29,3 +29,15 @@ input.num.wide::placeholder{text-align:center;color:#a9b7d0}
 .zv.gone{opacity:.35;text-decoration:line-through;position:relative}
 .zv.gone::after{content:"";position:absolute;left:4px;right:4px;top:18px;border-top:3px solid #e5484d;transform:rotate(-20deg)}
 @keyframes poIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1}}
+.sekce{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 auto 12px}
+.sekce button{font:inherit;font-weight:800;font-size:.9rem;border:2px solid var(--line);background:#fff;padding:6px 12px;border-radius:12px;cursor:pointer;color:var(--muted)}
+.sekce button.on{background:var(--c);border-color:var(--c);color:#fff}
+.pick.txt{font-weight:800;padding:8px 14px;font-size:1rem}
+input.num.hid{display:none}
+.slot{display:flex;gap:6px;min-height:60px;min-width:180px;justify-content:center;align-items:center;border:2px dashed var(--c);border-radius:14px;padding:4px 10px;background:#fff}
+.slot .zv{font:inherit;background:#e3f7ec;border:none;border-radius:8px;cursor:pointer;padding:2px}
+input.num.ok~.slot{border:3px solid var(--ok,#1a9e5c);background:#effaf3}
+input.num.bad~.slot{border:3px solid #e5484d;background:#fff1f1}
+input.num.shown~.slot{border:3px dashed var(--ok,#1a9e5c)}
+.u.small{font-size:.8rem;font-weight:700}
+.cnt{color:var(--c)}

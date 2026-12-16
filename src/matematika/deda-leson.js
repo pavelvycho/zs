@@ -22,25 +22,81 @@ const LADDER=`<div class="ladder"><span class="lup">silnější ↑</span>${[4,3
 const LEGEND=LADDER;
 if(typeof document!=='undefined'){const fill=()=>document.querySelectorAll('.ladder-slot').forEach(el=>{if(!el.innerHTML)el.innerHTML=LADDER});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill();}
+/* ---------- sekce ---------- */
+const SEKCE=[["jedno","➕ přidej jedno"],["uber","➖ uber jedno"],["porovnej","⚖️ porovnej"],["vic","➕➕ přidej víc"],["mix","🎲 vše"]];
+let SEK='mix';
+try{const v=localStorage.getItem('leson-sekce');if(SEKCE.some(x=>x[0]===v))SEK=v}catch(e){}
+if(typeof document!=='undefined'){
+  const bar=()=>{const lv=document.getElementById('levels');if(!lv||document.getElementById('tasks')||document.getElementById('sekce'))return;
+    const d=document.createElement('div');d.id='sekce';d.className='sekce';
+    d.innerHTML=SEKCE.map(([k,t])=>`<button type="button" data-s="${k}" class="${k===SEK?'on':''}">${t}</button>`).join('');
+    const card=document.querySelector('.card');card.parentNode.insertBefore(d,card);
+    d.onclick=e=>{const b=e.target.closest('button');if(!b)return;SEK=b.dataset.s;try{localStorage.setItem('leson-sekce',SEK)}catch(e){}
+      d.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(typeof newTask==='function')newTask()}};
+  bar();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bar);
+}
+/* ---------- přidej víc: klikací výběr, uzná se každá správná kombinace ---------- */
+function lesUpdate(box){
+  const ch=[...box.querySelectorAll('.slot .zv')].map(e=>+e.dataset.i),N=+box.dataset.n,D=+box.dataset.d,inp=box.querySelector('input');
+  inp.value=ch.length===0?'':(ch.length===N&&ch.reduce((s,i)=>s+ZV[i][1],0)===D?'1':'0');inp.classList.remove('ok','bad','shown');
+  box.querySelector('.cnt').textContent=`Vybráno ${ch.length} z ${N}`;
+  const po=box.closest('.lesTask').querySelector('.po .add-here');if(po)po.innerHTML=ch.map(i=>`<span class="zv new">${ZV[i][2]}<small>${ZV[i][0]}</small></span>`).join('');
+}
+function lesAdd(btn){const box=btn.closest('.lesM'),sl=box.querySelector('.slot');if(sl.children.length>=+box.dataset.n)return;
+  const i=+btn.dataset.i;sl.insertAdjacentHTML('beforeend',`<button type="button" class="zv" data-i="${i}" onclick="lesDel(this)" title="odebrat">${ZV[i][2]}<small>${ZV[i][0]}</small></button>`);lesUpdate(box)}
+function lesDel(el){const box=el.closest('.lesM');el.remove();lesUpdate(box)}
+function lesReveal(box){box.querySelector('.slot').innerHTML=box.dataset.sol.split(',').map(i=>`<span class="zv" data-i="${i}">${ZV[i][2]}<small>${ZV[i][0]}</small></span>`).join('');lesUpdate(box)}
+
 function GEN(L){
   const [a,b]=L===20?[1,3]:L===50?[2,4]:[3,5];
   const legend=L===20?LEGEND:'';
-  const type=rint(0,1);           // 0 = kdo přijde na pomoc slabšímu, 1 = kdo odejde ze silnějšího
+  const sek=SEK==='mix'?["jedno","uber","porovnej","vic"][rint(0,3)]:SEK;
+  const disj=(A,B)=>!A.some(i=>B.includes(i));   // bez společného druhu – jinak by stačilo škrtat
+  const q='<span class="zv add">?</span>';
+  const po=(l,r,t='Teď jsou obě družstva stejně silná:',z='=')=>`<div class="po"><p>${t}</p><div class="eqb">${l}<span class="eq">${z}</span>${r}</div></div>`;
   let L1,R1,d,t=0;
+  if(sek==='porovnej'){
+    const eq=rint(0,2)===0;
+    do{L1=randTeam(a,b);R1=randTeam(a,b);d=sila(L1)-sila(R1);t++}while(t<4000&&(!disj(L1,R1)||(eq?d!==0:(d===0||Math.abs(d)>4))));
+    if(t>=4000) return null;
+    const z=d>0?'>':d<0?'<':'=', ans=d>0?'vlevo':d<0?'vpravo':'stejně';
+    const opts=[['vlevo','◀ vlevo je silnější'],['stejně','= stejně silná'],['vpravo','vpravo je silnější ▶']];
+    return `<div class="lesTask"><p class="zadani">Které družstvo je <b>silnější</b>?</p>${legend}
+    <div class="eqb">${team(L1)}<span class="eq">?</span>${team(R1)}</div>
+    <div class="lesC"><div class="picks">${opts.map(([v,tx])=>`<button type="button" class="pick txt" data-e="${v}" onclick="pickAnimal(this)">${tx}</button>`).join('')}</div>
+    <input class="num wide" readonly data-ans="${ans}"></div>
+    ${po(team(L1),team(R1),d===0?'Obě družstva jsou stejně silná:':(d>0?'Levé':'Pravé')+' družstvo je silnější:',z)}</div>`;
+  }
+  if(sek==='vic'){
+    const N=L===100?rint(2,3):2, lo=Math.max(N+1,3), hi=5*N-1;
+    do{L1=randTeam(a,b);R1=randTeam(a,b);d=sila(L1)-sila(R1);t++}while(t<4000&&(!disj(L1,R1)||Math.abs(d)<lo||Math.abs(d)>hi));
+    if(t>=4000) return null;
+    const D=Math.abs(d);let sol=[];{let r=D;for(let k=N;k>0;k--){const v=Math.min(5,r-(k-1));sol.push(v-1);r-=v}}
+    const slot='<span class="zv add">?</span>', here='<span class="add-here"></span>';
+    const tm=(T,x)=>`<span class="team">${T.map(i=>zvire(i)).join('')}${x}</span>`;
+    return `<div class="lesTask"><p class="zadani">Pošli slabšímu družstvu na pomoc <b>přesně ${N===2?'dvě':'tři'} zvířátka</b>, aby byla obě družstva stejně silná.</p>${legend}
+    <div class="eqb">${d<0?tm(L1,slot+(N===3?slot:'')+slot):team(L1)}<span class="eq">=</span>${d>0?tm(R1,slot+(N===3?slot:'')+slot):team(R1)}</div>
+    <div class="lesC lesM" data-n="${N}" data-d="${D}" data-sol="${sol.join(',')}">
+      <div class="picks">${ZV.map((z,i)=>`<button type="button" class="pick" data-i="${i}" onclick="lesAdd(this)">${zvire(i)}</button>`).join('')}</div>
+      <span class="u">Na pomoc přijdou: <span class="cnt">Vybráno 0 z ${N}</span></span>
+      <input class="num hid" readonly data-ans="1"><div class="slot"></div>
+      <span class="u small">Zvířátko z pomocníků odebereš kliknutím.</span></div>
+    ${po(d<0?tm(L1,here):team(L1),d>0?tm(R1,here):team(R1))}</div>`;
+  }
+  const type=sek==='uber'?1:0;
   do{L1=randTeam(a,b);R1=randTeam(a,b);d=sila(L1)-sila(R1);t++}
-  while(t<3000&&(d===0||Math.abs(d)>5||(type===1&&!(d>0?L1:R1).includes(Math.abs(d)-1))||L1.some(i=>R1.includes(i))));
-  if(t>=3000) return null;   // družstva bez společného druhu zvířátka – jinak se úloha vyřeší jen „škrtáním“
-  const ans=ZV[Math.abs(d)-1][0], q='<span class="zv add">?</span>';
+  while(t<3000&&(d===0||Math.abs(d)>5||(type===1&&!(d>0?L1:R1).includes(Math.abs(d)-1))||!disj(L1,R1)));
+  if(t>=3000) return null;
+  const ans=ZV[Math.abs(d)-1][0];
   const k=Math.abs(d)-1, add=`<span class="zv new">${ZV[k][2]}<small>${ZV[k][0]}</small></span>`;
-  const po=(l,r)=>`<div class="po"><p>Teď jsou obě družstva stejně silná:</p><div class="eqb">${l}<span class="eq">=</span>${r}</div></div>`;
   if(type===0)
-    return `<p class="zadani">Které zvířátko má přijít <b>slabšímu družstvu</b> na pomoc, aby byla obě družstva stejně silná?</p>${legend}
+    return `<div class="lesTask"><p class="zadani">Které zvířátko má přijít <b>slabšímu družstvu</b> na pomoc, aby byla obě družstva stejně silná?</p>${legend}
     <div class="eqb">${d<0?team(L1,q):team(L1)}<span class="eq">=</span>${d>0?team(R1,q):team(R1)}</div>${picks(ans,'Na pomoc přijde:')}
-    ${po(d<0?team(L1,add):team(L1),d>0?team(R1,add):team(R1))}`;
+    ${po(d<0?team(L1,add):team(L1),d>0?team(R1,add):team(R1))}</div>`;
   const strong=d>0?L1:R1, j=strong.indexOf(k), rest=strong.filter((_,x)=>x!==j);
   const gone=`<span class="zv gone">${ZV[k][2]}<small>${ZV[k][0]}</small></span>`;
   const tS=`<span class="team">${rest.map(i=>zvire(i)).join('')}${gone}</span>`;
-  return `<p class="zadani">Které zvířátko má ze <b>silnějšího družstva odejít</b>, aby byla obě družstva stejně silná?</p>${legend}
+  return `<div class="lesTask"><p class="zadani">Které zvířátko má ze <b>silnějšího družstva odejít</b>, aby byla obě družstva stejně silná?</p>${legend}
   <div class="eqb">${team(L1)}<span class="eq">=</span>${team(R1)}</div>${picks(ans,'Odejít má:')}
-  ${po(d>0?tS:team(L1),d>0?team(R1):tS)}`;
+  ${po(d>0?tS:team(L1),d>0?team(R1):tS)}</div>`;
 }

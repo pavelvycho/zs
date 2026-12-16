@@ -60,7 +60,11 @@ PROSTREDI = {
         INTRO="Zvířátka dědy Lesoně se přetahují. Kdo má přijít na pomoc a kdo má odejít, aby byla družstva stejně silná?",
         HELP="""<p>Zvířátka seřazená podle síly – nahoře nejsilnější, dole nejslabší. Každé zvířátko je o jednu myš silnější než to pod ním.</p>
 <div class="ladder-slot"></div>
-<p>Zvířátka můžeš nahrazovat různými skupinkami, které jsou stejně silné – možností je víc, zkoušej. Na úrovni ⭐ je žebříček nakreslený i u úlohy.</p>""",
+<p>Zvířátka můžeš nahrazovat různými skupinkami, které jsou stejně silné – možností je víc, zkoušej.</p>
+<ul><li><b>➕ přidej jedno</b> – jedno zvířátko přijde slabšímu družstvu na pomoc.</li><li><b>➖ uber jedno</b> – jedno zvířátko ze silnějšího družstva odejde.</li>
+<li><b>⚖️ porovnej</b> – rozhodni, které družstvo je silnější, nebo jestli jsou stejně silná.</li>
+<li><b>➕➕ přidej víc</b> – pošli na pomoc přesně tolik zvířátek, kolik je v zadání. Správných řešení bývá víc, platí každé.</li></ul>
+<p>Na úrovni ⭐ je žebříček nakreslený i u úlohy.</p>""",
     ),
     "rodina": dict(
         TITLE="Rodina", EMOJI="👨‍👩‍👧‍👦", COLOR="#e5484d",
@@ -128,7 +132,7 @@ def build_test():
         css.append(scope_css((src / f"{slug}.css").read_text(encoding="utf-8"), f"env-{slug}"))
         code = (src / f"{slug}.js").read_text(encoding="utf-8")
         fn = "GEN_" + slug.replace("-", "_")
-        js.append(f"const {fn}=(function(){{\n{code}\nif(typeof pickAnimal!=='undefined')window.pickAnimal=pickAnimal;\nreturn GEN;}})();")
+        js.append(f"const {fn}=(function(){{\n{code}\nif(typeof pickAnimal!=='undefined'){{window.pickAnimal=pickAnimal;window.lesAdd=lesAdd;window.lesDel=lesDel;window.lesReveal=lesReveal;}}\nreturn GEN;}})();")
         m = PROSTREDI[slug]
         reg.append(f'{{slug:"{slug}",title:"{m["TITLE"]}",color:"{m["COLOR"]}",gen:{fn}}}')
     js.append("const ENVS=[" + ",".join(reg) + "];")

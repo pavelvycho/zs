@@ -85,6 +85,17 @@ PROSTREDI = {
 <li>Odpoledne a večer digitální hodiny počítají dál přes dvanáctku – k hodině na ciferníku přičti 12.</li></ul>
 <p>⭐ celé a půl · ⭐⭐ i čtvrt a tři čtvrtě · ⭐⭐⭐ i odpoledne a večer.</p>""",
     ),
+    "vystaviste": dict(
+        TITLE="Výstaviště", EMOJI="🏛️", COLOR="#d9822b",
+        L1="⭐ 3 × 3", L2="⭐⭐ až 4 × 4", L3="⭐⭐⭐ až 5 × 4 a součet",
+        INTRO="Projdi všechny místnosti výstaviště – čísla jdou za sebou a vždy do sousední místnosti.",
+        HELP="""<p>Výstaviště má místnosti (čtverečky). Návštěvník jde po řadě <b>1, 2, 3 …</b> a každou místnost navštíví <b>jen jednou</b>.</p>
+<ul><li>Další číslo musí být v místnosti, která má s tou předchozí <b>společnou stěnu</b> – vlevo, vpravo, nahoře nebo dole. Přes roh se nechodí.</li>
+<li>Začni u čísel, která znáš. Když chybí jen jedno číslo mezi dvěma známými, musí ležet mezi nimi.</li>
+<li>Hlídej rohy a kraje – z rohu se dá jít jen dvěma směry.</li>
+<li>Řešení bývá víc, platí každé, které dodrží pravidla.</li></ul>
+<p>Na úrovni ⭐⭐⭐ ještě sečti čísla v zadaném řádku.</p>""",
+    ),
 }
 
 PRVOUKA = {

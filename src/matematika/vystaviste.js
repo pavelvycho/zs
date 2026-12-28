@@ -35,13 +35,17 @@ function vyKresli(box,pos){ // čára cesty pro zobrazení po vyřešení
     <circle cx="${pts[0].split(',')[0]}" cy="${pts[0].split(',')[1]}" r="9" fill="var(--c)"/>
     ${[...Array(N).keys()].map(k=>{const i=pos[k+1];return `<text x="${(i%C)*S+S/2}" y="${Math.floor(i/C)*S+S/2+7}" text-anchor="middle" font-size="20" font-weight="900" fill="#23283a" font-family="Nunito,sans-serif">${k+1}</text>`}).join('')}</svg>`;
 }
+function vyReveal(box){const sol=box.dataset.sol.split(',').map(Number),C=+box.dataset.c;
+  [...box.querySelectorAll('.vc')].forEach((c,i)=>{const x=c.querySelector('input');if(x){x.value=sol[i];x.classList.add('shown')}});
+  const s=box.querySelector('input.sum');if(s){const r=+s.dataset.row;s.value=sol.slice(r*C,r*C+C).reduce((a,b)=>a+b,0);s.classList.add('shown')}
+  vyCheck(box)}
 if(typeof document!=='undefined'){
   document.addEventListener('input',e=>{const b=e.target.closest('.vyst');if(b)vyCheck(b)});
   // po kontrole (třída ok/bad na skrytém políčku) obarvi místnosti, které pravidla porušují
   new MutationObserver(ms=>ms.forEach(m=>{const i=m.target;if(!i.matches||!i.matches('.vyst input.hid'))return;const box=i.closest('.vyst');
     const cells=[...box.querySelectorAll('.vc')];cells.forEach(c=>c.classList.remove('vbad','vok'));
     if(i.classList.contains('bad')){(box._bad||new Set()).forEach(k=>cells[k].classList.add('vbad'));const s=box.querySelector('input.sum');if(s)s.classList.toggle('sbad',box.dataset.sumok==='0');
-      const nb=(box._bad||new Set()).size;if(typeof msg==='function')setTimeout(()=>msg(nb?'Některé místnosti nesedí – oprav ty červené.':'Cesta je dobře, ale nesedí součet – oprav ho.','bad'),0)}
+      const nb=(box._bad||new Set()).size;if(typeof msg==='function'&&!document.getElementById('tasks'))setTimeout(()=>msg(nb?'Některé místnosti nesedí – oprav ty červené.':'Cesta je dobře, ale nesedí součet – oprav ho.','bad'),0)}
     if(i.classList.contains('ok'))cells.forEach(c=>c.classList.add('vok'));
   })).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class']});
 }
@@ -60,8 +64,8 @@ function GEN(L){
   const grid=num.map((x,i)=>shown.has(x)?`<div class="vc given" data-v="${x}">${x}</div>`:`<div class="vc"><input class="num" inputmode="numeric" maxlength="2"></div>`).join('');
   const rowN=['v prvním','ve druhém','ve třetím','ve čtvrtém','v pátém'];
   return `<p class="zadani">Doplň čísla do prázdných místností. Návštěvník jde od <b>1</b> do <b>${N}</b>, vždy jen do <b>sousední</b> místnosti přes stěnu (ne přes roh) a v každé místnosti je jen jednou.</p>
-  <div class="vyst" data-r="${R}" data-c="${C}" style="--cols:${C}"><div class="vgrid">${grid}</div><input class="num hid" readonly data-ans="1">
+  <div class="vyst" data-r="${R}" data-c="${C}" data-sol="${num.join(',')}" style="--cols:${C}"><div class="vgrid">${grid}</div><input class="num hid" readonly data-ans="1">
   ${sumRow>=0?`<p class="sumq">Kolik je součet čísel ${rowN[sumRow]} řádku? <input class="num sum" inputmode="numeric" maxlength="3" data-row="${sumRow}"></p>`:''}</div>
-  <div class="po"><p>Výborně, cesta výstavištěm:</p><div class="cestaw"></div></div>
+  <div class="po"><p>Cesta výstavištěm:</p><div class="cestaw"></div></div>
   <p class="tip">Správných řešení může být víc – platí každé, které dodrží pravidla.</p>`;
 }

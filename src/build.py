@@ -148,13 +148,13 @@ def scope_css(css, scope):
 def build_test():
     src = ROOT / "src" / "matematika"
     tpl = (src / "_test.html").read_text(encoding="utf-8")
-    envs = ["sousede", "soucetove-trojuhelniky", "hadi", "autobus", "krokovani", "pavuciny", "deda-leson"]
+    envs = ["sousede", "soucetove-trojuhelniky", "hadi", "autobus", "krokovani", "pavuciny", "deda-leson", "rodina", "vystaviste"]
     css, js, reg = [], [], []
     for slug in envs:
         css.append(scope_css((src / f"{slug}.css").read_text(encoding="utf-8"), f"env-{slug}"))
         code = (src / f"{slug}.js").read_text(encoding="utf-8")
         fn = "GEN_" + slug.replace("-", "_")
-        js.append(f"const {fn}=(function(){{\n{code}\nif(typeof pickAnimal!=='undefined'){{window.pickAnimal=pickAnimal;window.lesAdd=lesAdd;window.lesDel=lesDel;window.lesReveal=lesReveal;window.lesAll=lesAll;}}\nreturn GEN;}})();")
+        js.append(f"const {fn}=(function(){{\n{code}\nif(typeof pickAnimal!=='undefined'){{window.pickAnimal=pickAnimal;window.lesAdd=lesAdd;window.lesDel=lesDel;window.lesReveal=lesReveal;window.lesAll=lesAll;}}\nif(typeof pickVal!=='undefined')window.pickVal=pickVal;if(typeof vyReveal!=='undefined'){{window.vyReveal=vyReveal;window.vyCheck=vyCheck;}}\nreturn GEN;}})();")
         m = PROSTREDI[slug]
         reg.append(f'{{slug:"{slug}",title:"{m["TITLE"]}",color:"{m["COLOR"]}",gen:{fn}}}')
     js.append("const ENVS=[" + ",".join(reg) + "];")
